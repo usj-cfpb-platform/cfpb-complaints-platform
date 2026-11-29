@@ -225,8 +225,51 @@ def sub_issue_mix(
     ]
 
 
-# Queries the dashboard may run: the shared catalogue plus the dashboard-only drill-down.
-DASHBOARD_QUERIES = {**queries.CATALOGUE, "sub_issue_mix": sub_issue_mix}
+def timely_by_year(filters: Mapping[str, Any] | None = None, min_cell: int = MIN_CELL) -> list:
+    """Timely % per segment and year, pooled from counts (Turn 5 demo question Q3)."""
+    answered = {"$add": ["$timely_yes", "$timely_no"]}
+    return [
+        {"$match": queries.build_match(filters)},
+        {
+            "$group": {
+                "_id": {"segment": "$segment", "year": "$year"},
+                "timely_yes": {"$sum": {"$cond": [{"$eq": ["$timely", True]}, 1, 0]}},
+                "timely_no": {"$sum": {"$cond": [{"$eq": ["$timely", False]}, 1, 0]}},
+            }
+        },
+        {
+            "$project": {
+                "_id": 0,
+                "segment": "$_id.segment",
+                "year": "$_id.year",
+                "timely_yes": 1,
+                "timely_no": 1,
+                "answered": answered,
+                "below_min_cell": {"$lt": [answered, min_cell]},
+                "timely_pct": {
+                    "$cond": [
+                        {"$gt": [answered, 0]},
+                        {
+                            "$round": [
+                                {"$multiply": [100, {"$divide": ["$timely_yes", answered]}]},
+                                2,
+                            ]
+                        },
+                        None,
+                    ]
+                },
+            }
+        },
+        {"$sort": {"segment": 1, "year": 1}},
+    ]
+
+
+# Queries the dashboard may run: the shared catalogue plus two dashboard-only queries.
+DASHBOARD_QUERIES = {
+    **queries.CATALOGUE,
+    "sub_issue_mix": sub_issue_mix,
+    "timely_by_year": timely_by_year,
+}
 
 
 def fetch(db: Any, name: str, filters: Mapping[str, Any] | None = None, **kwargs: Any) -> list:

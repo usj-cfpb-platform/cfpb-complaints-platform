@@ -105,6 +105,11 @@ def test_every_dashboard_query_runs_on_mongodb(loaded):
     assert {r["segment"] for r in subs} == {"deposit_accounts", "transfers_payments"}
     for seg in ("deposit_accounts", "transfers_payments"):
         assert sum(r["share_pct"] for r in subs if r["segment"] == seg) == pytest.approx(100, 0.1)
+    yearly = data.fetch(db, "timely_by_year", {})
+    assert {(r["segment"], r["year"]) for r in yearly} == {
+        ("deposit_accounts", 2024),
+        ("transfers_payments", 2024),
+    }
     head = views.headline(data.fetch(db, "timely_rate", {}))
     assert head["total"] == DEPOSITS + TRANSFERS
     assert head["segments"] == {"deposit_accounts": DEPOSITS, "transfers_payments": TRANSFERS}

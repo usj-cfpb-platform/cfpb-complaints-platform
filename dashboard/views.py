@@ -612,6 +612,42 @@ def responses(st: Any, q: Query) -> None:
         "nothing about whether the answer solved the problem.",
     )
 
+    yearly = [
+        {
+            "segment": data.segment_label(r.get("segment")),
+            "year": int(r["year"]),
+            "timely_pct": r.get("timely_pct"),
+            "answered": data.fmt_count(r.get("answered"), r.get("below_min_cell")),
+        }
+        for r in q("timely_by_year")
+        if r.get("year") is not None and not r.get("below_min_cell") and r.get("timely_pct")
+    ]
+    if len({r["year"] for r in yearly}) > 1:
+        st.markdown("#### Timely response by year")
+        yframe = pd.DataFrame(yearly)
+        base = alt.Chart(yframe).encode(
+            x=alt.X("year:O", title=None, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("timely_pct:Q", title="Timely (%)", scale=alt.Scale(zero=False)),
+            color=alt.Color("segment:N", scale=theme.segment_scale(alt), title=None),
+            tooltip=[
+                alt.Tooltip("segment:N", title="Segment"),
+                alt.Tooltip("year:O", title="Year"),
+                alt.Tooltip("timely_pct:Q", title="Timely %", format=".2f"),
+                alt.Tooltip("answered:N", title="Answered"),
+            ],
+        )
+        st.altair_chart(
+            theme.style_chart(base.mark_line(strokeWidth=2) + base.mark_point(filled=True), 280),
+            use_container_width=True,
+            theme=None,
+        )
+        theme.note(
+            st,
+            "Each year is recomputed from its own counts (never an average of months). The "
+            "vertical axis does not start at 0, so small gaps look larger than they are; years "
+            f"with fewer than {data.MIN_CELL} answered complaints are left out.",
+        )
+
     mix = [r for r in data.mask_small_cells(q("company_response_mix")) if r.get("share_pct")]
     if mix:
         st.markdown("#### Company response")

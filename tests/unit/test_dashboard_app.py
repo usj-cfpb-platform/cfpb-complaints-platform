@@ -57,6 +57,12 @@ def _rows(name: str, _filters: dict, **_kwargs) -> list[dict]:
             for s in segs
             for m in range(1, 12)
         ]
+    if name == "timely_by_year":
+        return [
+            {"segment": s, "year": y, "timely_pct": 97.0 + y % 3, "answered": 40}
+            for s in segs
+            for y in (2024, 2025, 2026)
+        ]
     if name == "routing_lag_summary":
         return [
             {

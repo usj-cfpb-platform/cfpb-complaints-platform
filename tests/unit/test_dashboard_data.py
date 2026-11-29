@@ -227,3 +227,11 @@ def test_sub_issue_query_is_scoped_to_one_issue_and_shared_filters():
     assert match == {"state": "CA", "issue": "Fraud or scam"}
     stages = [next(iter(stage)) for stage in db["complaints"].pipelines[0]]
     assert stages == ["$match", "$group", "$project", "$setWindowFields", "$addFields", "$sort"]
+
+
+def test_timely_by_year_groups_segment_and_year():
+    db = FakeDB()
+    data.fetch(db, "timely_by_year", {"segment": ["deposit_accounts"]})
+    pipeline = db["complaints"].pipelines[0]
+    assert pipeline[0]["$match"] == {"segment": "deposit_accounts"}
+    assert pipeline[1]["$group"]["_id"] == {"segment": "$segment", "year": "$year"}
