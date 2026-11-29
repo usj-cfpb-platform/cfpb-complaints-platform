@@ -629,3 +629,110 @@ def responses(st: Any, q: Query) -> None:
         "This is a share of complaints, <b>not a quality ranking</b>: large banks and payment "
         "apps have many more customers, so they receive more complaints.",
     )
+
+
+# --------------------------------------------------------------------------- routing lag
+
+LAG_STATS = (
+    ("lag_median_days", "Median"),
+    ("lag_mean_days", "Mean"),
+    ("lag_p90_days", "90th percentile"),
+)
+
+
+def _days(value: float) -> str:
+    return f"{value:g} day" + ("" if value == 1 else "s")
+
+
+def lag_rows(rows: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Long format for the chart: one row per segment and statistic (needs 10+ valid lags)."""
+    out = []
+    for row in rows:
+        if (row.get("lag_valid") or 0) < data.MIN_CELL:
+            continue
+        for key, label in LAG_STATS:
+            if row.get(key) is not None:
+                out.append(
+                    {
+                        "segment": data.segment_label(row.get("segment")),
+                        "statistic": label,
+                        "days": float(row[key]),
+                    }
+                )
+    return out
+
+
+def routing_lag(st: Any, q: Query) -> None:
+    import altair as alt
+    import pandas as pd
+
+    st.subheader("Routing lag", anchor=False)
+    rows = {r.get("segment"): r for r in q("routing_lag_summary")}
+    if not rows:
+        st.warning("No complaints match this selection.")
+        return
+    theme.note(
+        st,
+        "Routing lag = days between the CFPB receiving a complaint and sending it to the company. "
+        "It measures the CFPB's routing, <b>not</b> how long the company took to fix the problem.",
+    )
+
+    cols = st.columns(2 * len(data.SEGMENTS))
+    for i, seg in enumerate(data.SEGMENTS):
+        row = rows.get(seg) or {}
+        enough = (row.get("lag_valid") or 0) >= data.MIN_CELL
+        label = data.segment_label(seg)
+        median, p90 = row.get("lag_median_days"), row.get("lag_p90_days")
+        cols[2 * i].metric(
+            f"Median · {label}", _days(median) if enough and median is not None else "–"
+        )
+        cols[2 * i + 1].metric(
+            f"90 % within · {label}", _days(p90) if enough and p90 is not None else "–"
+        )
+
+    chart_rows = lag_rows(list(rows.values()))
+    if chart_rows:
+        frame = pd.DataFrame(chart_rows)
+        order = [label for _, label in LAG_STATS]
+        bars = (
+            alt.Chart(frame)
+            .mark_bar(cornerRadiusEnd=2)
+            .encode(
+                y=alt.Y("statistic:N", sort=order, title=None),
+                yOffset=alt.YOffset("segment:N"),
+                x=alt.X("days:Q", title="Days from receipt to referral"),
+                color=alt.Color("segment:N", scale=theme.segment_scale(alt), title=None),
+                tooltip=[
+                    alt.Tooltip("segment:N", title="Segment"),
+                    alt.Tooltip("statistic:N", title="Statistic"),
+                    alt.Tooltip("days:Q", title="Days", format=".1f"),
+                ],
+            )
+        )
+        st.altair_chart(theme.style_chart(bars, height=230), use_container_width=True, theme=None)
+        theme.note(
+            st,
+            "The mean sits above the median because a few complaints wait much longer; the 90th "
+            "percentile shows how long the slowest tenth takes. Median and percentile use "
+            "MongoDB's approximate percentile method.",
+        )
+
+    with st.expander("Data quality of the lag field"):
+        table = pd.DataFrame(
+            [
+                {
+                    "Segment": data.segment_label(seg),
+                    "Complaints": data.fmt_count(row.get("complaints")),
+                    "Valid lag": data.fmt_count(row.get("lag_valid")),
+                    "Negative (sent before received)": data.fmt_count(row.get("lag_negative")),
+                    "Missing or invalid": data.fmt_count(row.get("lag_missing_or_invalid")),
+                }
+                for seg, row in rows.items()
+                if seg in data.SEGMENTS
+            ]
+        )
+        st.dataframe(table, hide_index=True, use_container_width=True)
+        st.caption(
+            "Negative and missing lags are excluded from the statistics above, not set to zero "
+            "(quality rule from Turn 3)."
+        )

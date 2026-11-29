@@ -150,7 +150,14 @@ def main() -> None:
         return run_query(db, name, check.filters, **kwargs)
 
     tabs = st.tabs(
-        ["Overview", "Trend", "Issues", "Geography and channel", "Responses and companies"]
+        [
+            "Overview",
+            "Trend",
+            "Issues",
+            "Geography and channel",
+            "Responses and companies",
+            "Routing lag",
+        ]
     )
     try:
         with tabs[0]:
@@ -163,6 +170,8 @@ def main() -> None:
             views.geography(st, q)
         with tabs[4]:
             views.responses(st, q)
+        with tabs[5]:
+            views.routing_lag(st, q)
     except data.DataUnavailable as exc:
         get_db.clear()
         st.error(str(exc))

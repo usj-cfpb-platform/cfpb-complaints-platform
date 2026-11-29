@@ -249,6 +249,8 @@ def fmt_count(value: int | None, below_min_cell: bool = False) -> str:
     """Thousands separator; small groups suppressed as "<10" (privacy and noise)."""
     if value is None:
         return "–"
+    if value == 0:
+        return "0"  # an empty group reveals nothing; only small non-zero counts are hidden
     if below_min_cell or value < MIN_CELL:
         return f"<{MIN_CELL}"
     return f"{value:,}"

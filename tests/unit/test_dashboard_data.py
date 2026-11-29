@@ -192,6 +192,7 @@ def test_fmt_count_suppresses_small_cells():
     assert data.fmt_count(7) == "<10"
     assert data.fmt_count(500, below_min_cell=True) == "<10"
     assert data.fmt_count(None) == "–"
+    assert data.fmt_count(0) == "0"
 
 
 def test_fmt_pct_and_labels():

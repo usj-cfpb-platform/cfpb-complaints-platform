@@ -116,3 +116,25 @@ def test_state_tiles_cover_states_and_keep_missing_visible():
     assert tiles["TX"]["share_pct"] is None  # other segment does not leak in
     assert geo["missing"] == 400 and geo["other"] == 97
     assert [r["state"] for r in geo["top"]] == ["CA"]
+
+
+def test_lag_rows_need_enough_valid_lags():
+    rows = [
+        {
+            "segment": "deposit_accounts",
+            "lag_valid": 500,
+            "lag_median_days": 1,
+            "lag_mean_days": 2.4,
+            "lag_p90_days": 6,
+        },
+        {
+            "segment": "transfers_payments",
+            "lag_valid": 4,
+            "lag_median_days": 0,
+            "lag_mean_days": 0.5,
+            "lag_p90_days": 1,
+        },
+    ]
+    out = views.lag_rows(rows)
+    assert {r["segment"] for r in out} == {"Deposit accounts"}
+    assert [r["statistic"] for r in out] == ["Median", "Mean", "90th percentile"]
