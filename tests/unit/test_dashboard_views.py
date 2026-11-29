@@ -53,9 +53,19 @@ def test_peak_months_ignores_partial_and_blank_months():
         {"segment": "S", "month": date(2024, 4, 1), "complaints": 5000, "partial": True},
         {"segment": "S", "month": date(2024, 5, 1), "complaints": None, "partial": False},
     ]
+    rows += [
+        {"segment": "S", "month": date(2023, m, 1), "complaints": 120, "partial": False}
+        for m in (1, 2, 3)
+    ]
     peak = views.peak_months(rows)["S"]
     assert peak["month"] == date(2024, 2, 1)
-    assert peak["times_median"] == 8.3  # 1000 / median 120
+    assert peak["times_median"] == 8.3  # 1000 / median 120 over six whole months
+
+
+def test_peak_months_skips_typical_ratio_for_short_periods():
+    rows = [{"segment": "S", "month": date(2025, 1, 1), "complaints": 49743, "partial": False}]
+    peak = views.peak_months(rows)["S"]
+    assert peak["complaints"] == 49743 and peak["times_median"] is None
 
 
 def test_issue_summary_top_rest_and_fund_access():

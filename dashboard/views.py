@@ -17,6 +17,8 @@ from dashboard import data, theme
 Query = Callable[..., list[dict[str, Any]]]
 LOG_TICKS = [10, 100, 1_000, 10_000, 100_000, 1_000_000]  # one grid line per power of ten
 TOP_ISSUES = 10
+SHORT_PERIOD_MONTHS = 12  # below this, months are drawn as dots (a single month has no line)
+MIN_MONTHS_FOR_TYPICAL = 6  # "× a typical month" needs enough months to have a typical one
 
 
 def _day(value: Any) -> str:
@@ -62,7 +64,7 @@ def overview(st: Any, q: Query, run: Mapping[str, Any] | None) -> None:
         col.metric(data.segment_label(seg), data.fmt_count(head["segments"][seg]))
     cols[3].metric("Timely response", data.fmt_pct(head["timely_pct"]))
     fresh = (run or {}).get("freshness") or {}
-    cols[4].metric("Data up to", _short_day(fresh.get("latest_date_received")))
+    cols[4].metric("Latest data", _short_day(fresh.get("latest_date_received")))
 
     theme.note(
         st,
@@ -133,10 +135,11 @@ def peak_months(rows: list[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
         counts = sorted(r["complaints"] for r in items)
         median = counts[len(counts) // 2]
         top = max(items, key=lambda r: r["complaints"])
+        enough = len(counts) >= MIN_MONTHS_FOR_TYPICAL
         peaks[seg] = {
             "month": top["month"],
             "complaints": top["complaints"],
-            "times_median": round(top["complaints"] / median, 1) if median else None,
+            "times_median": round(top["complaints"] / median, 1) if median and enough else None,
         }
     return peaks
 
@@ -182,7 +185,10 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
         color=color,
     )
     lines = base.mark_line(strokeWidth=2).encode(tooltip=tooltip)
-    hover = base.mark_point(size=40, opacity=0, filled=True).encode(tooltip=tooltip)
+    few_months = frame["month"].nunique() <= SHORT_PERIOD_MONTHS
+    hover = base.mark_point(
+        size=60 if few_months else 40, opacity=1 if few_months else 0, filled=True
+    ).encode(tooltip=tooltip)
     edges = (
         base.transform_filter("datum.partial")
         .mark_point(size=110, filled=False, strokeWidth=2)
@@ -343,9 +349,15 @@ def issues(st: Any, q: Query) -> None:
             theme=None,
         )
         if info["rest"]:
+            others = info["issues"] - len(info["top"])
+            share = (
+                f" ({100 * info['rest'] / info['total']:.1f} %)"
+                if info["rest"] >= data.MIN_CELL
+                else ""
+            )
             st.caption(
-                f"Other {info['issues'] - len(info['top'])} issue labels: "
-                f"{info['rest']:,} complaints ({100 * info['rest'] / info['total']:.1f} %)."
+                f"Other {others} issue label{'s' if others != 1 else ''}: "
+                f"{data.fmt_count(info['rest'])} complaints{share}."
             )
 
     with st.expander("All issues (table)"):
