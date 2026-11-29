@@ -464,7 +464,10 @@ def geography(st: Any, q: Query) -> None:
         color=alt.Color(
             "share_pct:Q",
             title="Share of segment (%)",
-            scale=alt.Scale(range=[theme.TILE_LOW, theme.SEGMENT_COLORS[segment]]),
+            scale=alt.Scale(
+                range=[theme.TILE_LOW, theme.SEGMENT_COLORS[segment]],
+                interpolate="rgb",  # straight navy -> segment colour, no purple/pink detour
+            ),
             legend=alt.Legend(orient="bottom", gradientLength=260),
         ),
         tooltip=[
