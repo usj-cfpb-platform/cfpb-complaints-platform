@@ -16,6 +16,8 @@ GOLD = "#C9A54C"
 STEEL = "#7FA7D1"
 ALERT = "#D9826A"
 GOOD = "#8DBF8B"
+TILE_LOW = "#22344F"  # lightest share on the map, still distinct from the page
+TILE_EMPTY = "#4A5568"  # grey: no complaints or fewer than 10
 SERIF = "Georgia, 'Times New Roman', serif"
 
 SEGMENT_COLORS = {"deposit_accounts": GOLD, "transfers_payments": STEEL}

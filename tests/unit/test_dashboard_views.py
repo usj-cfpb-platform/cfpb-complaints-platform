@@ -91,3 +91,28 @@ def test_issue_summary_top_rest_and_fund_access():
     assert [r["fund_access"] for r in transfers["top"]] == [False, True]
     deposits = out["deposit_accounts"]
     assert deposits["fund_access_labels_present"] is False and deposits["fund_access_pct"] == 0
+
+
+def test_state_tiles_cover_states_and_keep_missing_visible():
+    rows = [
+        {"segment": "deposit_accounts", "state": "CA", "complaints": 500, "share_pct": 50.0},
+        {
+            "segment": "deposit_accounts",
+            "state": "WY",
+            "complaints": 3,
+            "share_pct": 0.3,
+            "below_min_cell": True,
+        },
+        {"segment": "deposit_accounts", "state": "Missing", "complaints": 400, "share_pct": 40.0},
+        {"segment": "deposit_accounts", "state": "GU", "complaints": 97, "share_pct": 9.7},
+        {"segment": "transfers_payments", "state": "TX", "complaints": 80, "share_pct": 100.0},
+    ]
+    geo = views.state_tiles(rows, "deposit_accounts")
+    tiles = {t["state"]: t for t in geo["tiles"]}
+    assert len(tiles) == len(views.STATE_TILES) == 52
+    assert len({(t["row"], t["col"]) for t in geo["tiles"]}) == 52  # no two states overlap
+    assert tiles["CA"]["share_pct"] == 50.0
+    assert tiles["WY"]["share_pct"] is None and tiles["WY"]["shown"] == "<10"
+    assert tiles["TX"]["share_pct"] is None  # other segment does not leak in
+    assert geo["missing"] == 400 and geo["other"] == 97
+    assert [r["state"] for r in geo["top"]] == ["CA"]

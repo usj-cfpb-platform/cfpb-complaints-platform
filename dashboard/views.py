@@ -379,3 +379,149 @@ def issues(st: Any, q: Query) -> None:
                 file_name="issue_mix.csv",
                 mime="text/csv",
             )
+
+
+# --------------------------------------------------------------------------- geography and channel
+
+# Tile-grid map (one square per state, laid out roughly like the US): no map files to download.
+STATE_TILES: dict[str, tuple[int, int]] = {
+    "AK": (0, 0), "ME": (0, 11),
+    "WI": (1, 6), "VT": (1, 10), "NH": (1, 11),
+    "WA": (2, 1), "ID": (2, 2), "MT": (2, 3), "ND": (2, 4), "MN": (2, 5), "IL": (2, 6),
+    "MI": (2, 7), "NY": (2, 9), "MA": (2, 10),
+    "OR": (3, 1), "NV": (3, 2), "WY": (3, 3), "SD": (3, 4), "IA": (3, 5), "IN": (3, 6),
+    "OH": (3, 7), "PA": (3, 8), "NJ": (3, 9), "CT": (3, 10), "RI": (3, 11),
+    "CA": (4, 1), "UT": (4, 2), "CO": (4, 3), "NE": (4, 4), "MO": (4, 5), "KY": (4, 6),
+    "WV": (4, 7), "VA": (4, 8), "MD": (4, 9), "DE": (4, 10),
+    "AZ": (5, 2), "NM": (5, 3), "KS": (5, 4), "AR": (5, 5), "TN": (5, 6), "NC": (5, 7),
+    "SC": (5, 8), "DC": (5, 9),
+    "OK": (6, 4), "LA": (6, 5), "MS": (6, 6), "AL": (6, 7), "GA": (6, 8),
+    "HI": (7, 0), "TX": (7, 4), "FL": (7, 9), "PR": (7, 11),
+}  # fmt: skip
+
+
+def state_tiles(rows: list[Mapping[str, Any]], segment: str) -> dict[str, Any]:
+    """Tiles for one segment: share per state (small cells masked) plus what is off the map."""
+    items = data.mask_small_cells([r for r in rows if r.get("segment") == segment])
+    by_state = {r.get("state"): r for r in items}
+    tiles = []
+    for code, (row, col) in STATE_TILES.items():
+        item = by_state.get(code) or {}
+        tiles.append(
+            {
+                "state": code,
+                "row": row,
+                "col": col,
+                "share_pct": item.get("share_pct"),
+                "shown": item.get("complaints_display", "0"),
+            }
+        )
+    off_map = [r for r in items if r.get("state") not in STATE_TILES]
+    return {
+        "tiles": tiles,
+        "missing": sum(r.get("complaints") or 0 for r in off_map if r.get("state") == "Missing"),
+        "other": sum(r.get("complaints") or 0 for r in off_map if r.get("state") != "Missing"),
+        "total": sum(r.get("complaints") or 0 for r in items),
+        "top": sorted(
+            (r for r in items if r.get("share_pct") is not None and r.get("state") in STATE_TILES),
+            key=lambda r: r["share_pct"],
+            reverse=True,
+        )[:5],
+    }
+
+
+def geography(st: Any, q: Query) -> None:
+    import altair as alt
+    import pandas as pd
+
+    st.subheader("Where complaints come from", anchor=False)
+    rows = q("state_distribution")
+    present = [s for s in data.SEGMENTS if any(r.get("segment") == s for r in rows)]
+    if not present:
+        st.warning("No complaints match this selection.")
+        return
+    segment = st.radio(
+        "Segment shown on the map",
+        present,
+        format_func=data.segment_label,
+        horizontal=True,
+        key="geo_segment",
+    )
+    geo = state_tiles(rows, segment)
+    frame = pd.DataFrame(geo["tiles"])
+    base = alt.Chart(frame).encode(
+        x=alt.X("col:O", axis=None),
+        y=alt.Y("row:O", axis=None),
+    )
+    # Grey layer under every tile: Vega-Lite drops marks whose colour value is empty, so states
+    # with no complaints (or fewer than 10) would otherwise vanish from the map.
+    empty = base.mark_rect(
+        cornerRadius=3, stroke=theme.NAVY, strokeWidth=3, color=theme.TILE_EMPTY
+    ).encode(
+        tooltip=[alt.Tooltip("state:N", title="State"), alt.Tooltip("shown:N", title="Complaints")]
+    )
+    tiles = base.mark_rect(cornerRadius=3, stroke=theme.NAVY, strokeWidth=3).encode(
+        color=alt.Color(
+            "share_pct:Q",
+            title="Share of segment (%)",
+            scale=alt.Scale(range=[theme.TILE_LOW, theme.SEGMENT_COLORS[segment]]),
+            legend=alt.Legend(orient="bottom", gradientLength=260),
+        ),
+        tooltip=[
+            alt.Tooltip("state:N", title="State"),
+            alt.Tooltip("shown:N", title="Complaints"),
+            alt.Tooltip("share_pct:Q", title="Share %", format=".2f"),
+        ],
+    )
+    labels = base.mark_text(font=theme.SERIF, fontSize=12, color=theme.IVORY).encode(text="state:N")
+    st.altair_chart(
+        theme.style_chart(empty + tiles + labels, height=420), use_container_width=True, theme=None
+    )
+    if geo["top"]:
+        leaders = ", ".join(f"{r['state']} {r['share_pct']:.1f} %" for r in geo["top"])
+        theme.note(
+            st,
+            f"Largest shares: {leaders}. Shares follow population and banking footprint, so a "
+            "large state is expected to have many complaints. Grey tiles: no complaints, or "
+            f"fewer than {data.MIN_CELL}.",
+        )
+    off_map = []
+    if geo["missing"]:
+        off_map.append(f"{data.fmt_count(geo['missing'])} complaints without a state")
+    if geo["other"]:
+        off_map.append(f"{data.fmt_count(geo['other'])} from territories or military addresses")
+    if off_map:
+        st.caption("Not on the map: " + ", ".join(off_map) + ".")
+
+    st.markdown("#### How complaints reach the CFPB")
+    channels = [
+        r for r in data.mask_small_cells(q("channel_mix")) if r.get("share_pct") is not None
+    ]
+    if not channels:
+        st.caption("No channel information for this selection.")
+        return
+    cframe = pd.DataFrame(channels)
+    cframe["segment"] = cframe["segment"].map(data.segment_label)
+    bars = (
+        alt.Chart(cframe)
+        .mark_bar(cornerRadiusEnd=2)
+        .encode(
+            y=alt.Y("channel:N", sort="-x", title=None),
+            yOffset=alt.YOffset("segment:N"),
+            x=alt.X("share_pct:Q", title="Share of the segment's complaints (%)"),
+            color=alt.Color("segment:N", scale=theme.segment_scale(alt), title=None),
+            tooltip=[
+                alt.Tooltip("segment:N", title="Segment"),
+                alt.Tooltip("channel:N", title="Channel"),
+                alt.Tooltip("complaints_display:N", title="Complaints"),
+                alt.Tooltip("share_pct:Q", title="Share %", format=".2f"),
+            ],
+        )
+    )
+    height = 34 * cframe["channel"].nunique() + 60
+    st.altair_chart(theme.style_chart(bars, height=height), use_container_width=True, theme=None)
+    theme.note(
+        st,
+        "Channel is how the consumer submitted the complaint (web, phone, referral…). "
+        "Channels under 10 complaints are left out of the chart.",
+    )
