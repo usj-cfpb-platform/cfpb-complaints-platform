@@ -120,6 +120,25 @@ def trend_rows(
     return out
 
 
+def peak_months(rows: list[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Busiest month per segment label, with its ratio to that segment's median month."""
+    by_seg: dict[str, list[Mapping[str, Any]]] = {}
+    for row in rows:
+        if row.get("complaints") is not None and not row.get("partial"):
+            by_seg.setdefault(row["segment"], []).append(row)
+    peaks = {}
+    for seg, items in by_seg.items():
+        counts = sorted(r["complaints"] for r in items)
+        median = counts[len(counts) // 2]
+        top = max(items, key=lambda r: r["complaints"])
+        peaks[seg] = {
+            "month": top["month"],
+            "complaints": top["complaints"],
+            "times_median": round(top["complaints"] / median, 1) if median else None,
+        }
+    return peaks
+
+
 def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
     import altair as alt
     import pandas as pd
@@ -134,6 +153,13 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
         st.warning("No complaints match this selection.")
         return
 
+    scale = st.radio(
+        "Vertical scale",
+        ["Linear", "Log"],
+        horizontal=True,
+        key="trend_scale",
+        help="Log scale keeps ordinary months readable next to an exceptional spike.",
+    )
     frame = pd.DataFrame(rows)
     frame["month"] = pd.to_datetime(frame["month"])  # Vega-Lite needs timestamps, not dates
     color = alt.Color("segment:N", scale=theme.segment_scale(alt), title=None)
@@ -145,7 +171,11 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
     ]
     base = alt.Chart(frame).encode(
         x=alt.X("month:T", title=None, axis=alt.Axis(format="%Y", tickCount="year", grid=False)),
-        y=alt.Y("complaints:Q", title="Complaints per month"),
+        y=alt.Y(
+            "complaints:Q",
+            title="Complaints per month" + (" (log scale)" if scale == "Log" else ""),
+            scale=alt.Scale(type="log") if scale == "Log" else alt.Scale(zero=True),
+        ),
         color=color,
     )
     lines = base.mark_line(strokeWidth=2).encode(tooltip=tooltip)
@@ -170,6 +200,14 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
             f"{blanked} month(s) with fewer than {data.MIN_CELL} complaints are left blank."
         )
     theme.note(st, " ".join(notes))
+    peaks = peak_months(rows)
+    if peaks:
+        lines_text = [
+            f"<b>{seg}</b>: {p['month']:%B %Y}, {p['complaints']:,} complaints"
+            + (f" ({p['times_median']}× a typical month)" if p["times_median"] else "")
+            for seg, p in peaks.items()
+        ]
+        theme.note(st, "Busiest month in this selection · " + " · ".join(lines_text))
 
     with st.expander("Data behind this chart"):
         table = frame[["month", "segment", "shown", "partial"]].rename(

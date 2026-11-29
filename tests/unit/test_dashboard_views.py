@@ -43,3 +43,16 @@ def test_trend_rows_whole_months_are_not_partial():
     rows = [{"segment": "deposit_accounts", "year_month": "2024-02", "complaints": 50}]
     assert views.trend_rows(rows, date(2024, 2, 1), date(2024, 2, 29))[0]["partial"] is False
     assert views.trend_rows(rows, None, None)[0]["partial"] is False
+
+
+def test_peak_months_ignores_partial_and_blank_months():
+    rows = [
+        {"segment": "S", "month": date(2024, 1, 1), "complaints": 100, "partial": False},
+        {"segment": "S", "month": date(2024, 2, 1), "complaints": 1000, "partial": False},
+        {"segment": "S", "month": date(2024, 3, 1), "complaints": 120, "partial": False},
+        {"segment": "S", "month": date(2024, 4, 1), "complaints": 5000, "partial": True},
+        {"segment": "S", "month": date(2024, 5, 1), "complaints": None, "partial": False},
+    ]
+    peak = views.peak_months(rows)["S"]
+    assert peak["month"] == date(2024, 2, 1)
+    assert peak["times_median"] == 8.3  # 1000 / median 120
