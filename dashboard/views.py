@@ -22,6 +22,13 @@ def _day(value: Any) -> str:
     return str(value)[:10] if value else "–"
 
 
+def _short_day(value: Any) -> str:
+    """Compact date for metric cards (fits a fifth-width column)."""
+    if isinstance(value, datetime | date):
+        return f"{value:%d/%m/%Y}"
+    return str(value)[:10] if value else "–"
+
+
 # --------------------------------------------------------------------------- overview
 
 
@@ -40,7 +47,7 @@ def headline(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def overview(st: Any, q: Query, run: Mapping[str, Any] | None) -> None:
-    st.subheader("Overview")
+    st.subheader("Overview", anchor=False)
     head = headline(q("timely_rate"))
     if head["total"] == 0:
         st.warning("No complaints match this selection. Widen the period or remove a filter.")
@@ -52,19 +59,20 @@ def overview(st: Any, q: Query, run: Mapping[str, Any] | None) -> None:
         col.metric(data.segment_label(seg), data.fmt_count(head["segments"][seg]))
     cols[3].metric("Timely response", data.fmt_pct(head["timely_pct"]))
     fresh = (run or {}).get("freshness") or {}
-    cols[4].metric("Data up to", _day(fresh.get("latest_date_received")))
+    cols[4].metric("Data up to", _short_day(fresh.get("latest_date_received")))
 
     theme.note(
         st,
         "Timely response = companies that answered on time ÷ (on time + late). "
-        f"{data.fmt_count(head['timely_missing'])} complaints without a usable answer "
+        f"{head['timely_missing']:,} complaints without a usable answer "
         "are left out of the rate, not counted as late.",
     )
     if run:
+        gate = str(run.get("quality_gate") or "–").upper()
         st.caption(
             f"Serving layer refreshed {_day(fresh.get('serving_refreshed_at'))} · "
             f"last ingestion {_day(fresh.get('latest_ingested_at'))} · "
-            f"quality gate {run.get('quality_gate', '–')} · load {run.get('load_run_id', '–')}"
+            f"quality gate {gate} · load {run.get('load_run_id', '–')}"
         )
     else:
         st.caption("No pipeline run recorded yet: load MongoDB with `python -m database.load`.")

@@ -13,3 +13,9 @@ toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# Docker Desktop on Windows does not forward file-change events into bind mounts;
+# polling lets Streamlit notice edited files without restarting the container.
+fileWatcherType = "poll"
+runOnSave = true

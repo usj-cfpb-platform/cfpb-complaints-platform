@@ -60,13 +60,17 @@ def load_bounds(_db: Any) -> tuple[date | None, date | None]:
 # --------------------------------------------------------------------------- sidebar
 
 
+def filter_defaults(low: date | None, high: date | None) -> dict[str, Any]:
+    """Starting value of every sidebar widget (all segments, full period, no restriction)."""
+    defaults: dict[str, Any] = {f"f_seg_{seg}": True for seg in data.SEGMENTS}
+    defaults["f_dates"] = (low, high) if low and high else ()
+    defaults.update({f"f_{key}": [] for key in data.FILTER_FIELDS})
+    return defaults
+
+
 def reset_filters(low: date | None, high: date | None) -> None:
     """Button callback: runs before the rerun, so every widget redraws with its default."""
-    for seg in data.SEGMENTS:
-        st.session_state[f"f_seg_{seg}"] = True
-    st.session_state["f_dates"] = (low, high) if low and high else ()
-    for key in data.FILTER_FIELDS:
-        st.session_state[f"f_{key}"] = []
+    st.session_state.update(filter_defaults(low, high))
 
 
 def sidebar(options: dict[str, list[str]], bounds: tuple[date | None, date | None]) -> dict:
@@ -74,19 +78,19 @@ def sidebar(options: dict[str, list[str]], bounds: tuple[date | None, date | Non
     sb = st.sidebar
     sb.header("Filters")
     low, high = bounds
+    # Defaults live in session state only (a widget given both a value and a key warns).
+    for key, value in filter_defaults(low, high).items():
+        st.session_state.setdefault(key, value)
     sb.button("Reset filters", use_container_width=True, on_click=reset_filters, args=(low, high))
 
     sb.subheader("Segment")
     segments = [
-        seg
-        for seg in data.SEGMENTS
-        if sb.checkbox(data.segment_label(seg), value=True, key=f"f_seg_{seg}")
+        seg for seg in data.SEGMENTS if sb.checkbox(data.segment_label(seg), key=f"f_seg_{seg}")
     ]
 
     sb.subheader("Period")
     picked = sb.date_input(
         "Date received (from – to)",
-        value=(low, high) if low and high else (),
         min_value=low,
         max_value=high,
         format="DD/MM/YYYY",

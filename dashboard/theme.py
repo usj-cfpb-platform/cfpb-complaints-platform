@@ -31,8 +31,11 @@ h2, h3 {{ color: {GOLD}; font-weight: 500; }}
 [data-testid="stMetric"] {{ background: {PANEL}; border: 1px solid {RULE};
       border-top: 2px solid {GOLD}; border-radius: 2px; padding: .8rem 1rem; }}
 [data-testid="stMetricLabel"] p {{ color: {MUTED}; text-transform: uppercase;
-      font-size: .78rem; letter-spacing: .08em; }}
+      font-size: .74rem; letter-spacing: .06em; white-space: normal; }}
+[data-testid="stMetricLabel"] div {{ overflow: visible; white-space: normal; }}
 [data-testid="stMetricValue"] {{ font-family: Georgia, serif; color: {IVORY}; }}
+[data-testid="stMetricValue"] > div {{ font-size: 1.75rem; }}
+[data-testid="stHeaderActionElements"] {{ display: none; }}
 .cfpb-note {{ color: {MUTED}; font-size: .86rem; border-left: 2px solid {GOLD};
       padding: .2rem .7rem; margin: .4rem 0 1rem 0; }}
 .cfpb-scope {{ color: {MUTED}; font-size: .9rem; margin-top: -.2rem; }}
