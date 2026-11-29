@@ -147,6 +147,32 @@ docker compose run --rm spark python -m database.load --sample
 
 Reset only the serving layer: `docker compose exec mongodb mongosh -u <user> -p <password> --eval "db.getSiblingDB('cfpb').dropDatabase()"`, then load again.
 
+## Dashboard (Turn 6)
+
+Streamlit app at http://localhost:8501, served from MongoDB through the same `database.queries`
+pipelines as the analysis (plus two dashboard-only queries in `dashboard/data.py`).
+
+```
+docker compose up -d dashboard          # after the MongoDB load
+docker compose restart dashboard        # only needed after changing .streamlit/config.toml
+```
+
+| Tab | Answers |
+|---|---|
+| Overview | Scope (option 15), period, headline counts per segment, pooled timely %, latest data |
+| Trend | Complaints per month and segment; partial months ringed; log scale; busiest month |
+| Issues | Top issues per segment (fund-access labels highlighted), sub-issues of any issue |
+| Geography and channel | State tile map (share within segment, missing state counted), submission channels |
+| Responses and companies | Timely % per segment and per year, company response mix, top companies (not a ranking) |
+| Routing lag | Median, mean and p90 days from receipt to referral; invalid lags counted, not used |
+| Pipeline health | Raw -> curated -> MongoDB funnel (gap 0), loader checks, quality gate, freshness |
+
+Filters: date range, segment, product, issue, state, channel, company. Empty or reversed
+selections are refused with a message; groups under 10 complaints show as "<10"; a MongoDB outage
+shows a message instead of an error. Tests: `tests/unit/test_dashboard_*.py` (including whole-app
+AppTest) and `tests/integration/test_dashboard_mongo.py` (real MongoDB, CI). Report:
+`docs/ALI_TURN6_REPORT.md`.
+
 ## Status
 
 | Layer | Owner | Status |
@@ -154,9 +180,9 @@ Reset only the serving layer: `docker compose exec mongodb mongosh -u <user> -p 
 | Foundation | Mhamad | Done (Turn 1) |
 | Acquisition + raw | Maroun | Done (Turn 2, PR #18) |
 | Spark + data quality | Ali | Done (Turn 3, PR #19) |
-| MongoDB + integration | Mhamad | In progress (Turn 4) |
+| MongoDB + integration | Mhamad | Done (Turn 4) |
 | Analysis | Maroun | Done: findings in `docs/analysis.md`, report `docs/MAROUN_TURN5_REPORT.md` |
-| Dashboard | Ali | Not started |
+| Dashboard | Ali | Done (Turn 6): seven views, report `docs/ALI_TURN6_REPORT.md` |
 
 ## Data source
 
