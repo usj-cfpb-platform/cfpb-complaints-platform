@@ -16,6 +16,7 @@ GOLD = "#C9A54C"
 STEEL = "#7FA7D1"
 ALERT = "#D9826A"
 GOOD = "#8DBF8B"
+SERIF = "Georgia, 'Times New Roman', serif"
 
 SEGMENT_COLORS = {"deposit_accounts": GOLD, "transfers_payments": STEEL}
 
@@ -29,7 +30,8 @@ h2, h3 {{ color: {GOLD}; font-weight: 500; }}
 [data-testid="stSidebar"] h2 {{ font-size: 1.05rem; text-transform: uppercase;
       letter-spacing: .12em; color: {MUTED}; }}
 [data-testid="stMetric"] {{ background: {PANEL}; border: 1px solid {RULE};
-      border-top: 2px solid {GOLD}; border-radius: 2px; padding: .8rem 1rem; }}
+      border-top: 2px solid {GOLD}; border-radius: 2px; padding: .8rem 1rem;
+      min-height: 6.6rem; }}
 [data-testid="stMetricLabel"] p {{ color: {MUTED}; text-transform: uppercase;
       font-size: .74rem; letter-spacing: .06em; white-space: normal; }}
 [data-testid="stMetricLabel"] div {{ overflow: visible; white-space: normal; }}
@@ -41,6 +43,42 @@ h2, h3 {{ color: {GOLD}; font-weight: 500; }}
 .cfpb-scope {{ color: {MUTED}; font-size: .9rem; margin-top: -.2rem; }}
 </style>
 """
+
+
+def segment_scale(alt):
+    """Altair colour scale that pins each segment label to its colour on every chart."""
+    from dashboard.data import SEGMENT_LABELS
+
+    return alt.Scale(
+        domain=[SEGMENT_LABELS[s] for s in SEGMENT_COLORS],
+        range=list(SEGMENT_COLORS.values()),
+    )
+
+
+def style_chart(chart, height: int = 340, background: str = "transparent"):
+    """Midnight styling for an Altair chart: transparent background, quiet axes, serif text."""
+    return (
+        chart.properties(height=height, background=background)
+        .configure_view(strokeOpacity=0)
+        .configure_axis(
+            labelColor=MUTED,
+            titleColor=MUTED,
+            gridColor=RULE,
+            domainColor=RULE,
+            tickColor=RULE,
+            labelFont=SERIF,
+            titleFont=SERIF,
+            titleFontWeight="normal",
+        )
+        .configure_legend(
+            labelColor=IVORY,
+            titleColor=MUTED,
+            labelFont=SERIF,
+            titleFont=SERIF,
+            orient="top",
+            title=None,
+        )
+    )
 
 
 def apply(st) -> None:

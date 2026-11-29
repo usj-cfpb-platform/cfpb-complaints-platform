@@ -7,6 +7,7 @@ tested with canned rows.
 
 from __future__ import annotations
 
+import calendar
 from collections.abc import Callable, Mapping
 from datetime import date, datetime
 from typing import Any
@@ -64,8 +65,12 @@ def overview(st: Any, q: Query, run: Mapping[str, Any] | None) -> None:
     theme.note(
         st,
         "Timely response = companies that answered on time ÷ (on time + late). "
-        f"{head['timely_missing']:,} complaints without a usable answer "
-        "are left out of the rate, not counted as late.",
+        + (
+            f"{head['timely_missing']:,} complaints without a usable answer are left out of "
+            "the rate, not counted as late."
+            if head["timely_missing"]
+            else "Every complaint in this selection has a usable answer."
+        ),
     )
     if run:
         gate = str(run.get("quality_gate") or "–").upper()
@@ -76,3 +81,114 @@ def overview(st: Any, q: Query, run: Mapping[str, Any] | None) -> None:
         )
     else:
         st.caption("No pipeline run recorded yet: load MongoDB with `python -m database.load`.")
+
+
+# --------------------------------------------------------------------------- monthly trend
+
+
+def _month_start(value: str) -> date:
+    return date.fromisoformat(f"{value}-01")
+
+
+def trend_rows(
+    rows: list[Mapping[str, Any]], period_start: date | None, period_end: date | None
+) -> list[dict[str, Any]]:
+    """Chart rows: one per segment and month, small cells blanked, partial months flagged.
+
+    A month is partial when the selected period starts after its first day or ends before its
+    last day (for example the current month, still being published). Partial months are drawn
+    but marked, so a drop at the edge is not read as a real decline.
+    """
+    out = []
+    for row in rows:
+        month = _month_start(row["year_month"])
+        last_day = month.replace(day=calendar.monthrange(month.year, month.month)[1])
+        partial = bool(
+            (period_start and period_start > month and period_start <= last_day)
+            or (period_end and period_end < last_day and period_end >= month)
+        )
+        small = bool(row.get("below_min_cell")) or (row.get("complaints") or 0) < data.MIN_CELL
+        out.append(
+            {
+                "month": month,
+                "segment": data.segment_label(row.get("segment")),
+                "complaints": None if small else row.get("complaints"),
+                "shown": data.fmt_count(row.get("complaints"), small),
+                "partial": partial,
+            }
+        )
+    return out
+
+
+def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
+    import altair as alt
+    import pandas as pd
+
+    st.subheader("Monthly trend", anchor=False)
+    starts = [d for d in (filters.get("date_from"), bounds[0]) if d]
+    start = max(starts) if starts else None
+    ends = [d for d in (filters.get("date_to"), bounds[1]) if d]
+    end = min(ends) if ends else None
+    rows = trend_rows(q("monthly_trend"), start, end)
+    if not rows:
+        st.warning("No complaints match this selection.")
+        return
+
+    frame = pd.DataFrame(rows)
+    frame["month"] = pd.to_datetime(frame["month"])  # Vega-Lite needs timestamps, not dates
+    color = alt.Color("segment:N", scale=theme.segment_scale(alt), title=None)
+    tooltip = [
+        alt.Tooltip("segment:N", title="Segment"),
+        alt.Tooltip("month:T", title="Month", format="%b %Y"),
+        alt.Tooltip("shown:N", title="Complaints"),
+        alt.Tooltip("partial:N", title="Partial month"),
+    ]
+    base = alt.Chart(frame).encode(
+        x=alt.X("month:T", title=None, axis=alt.Axis(format="%Y", tickCount="year", grid=False)),
+        y=alt.Y("complaints:Q", title="Complaints per month"),
+        color=color,
+    )
+    lines = base.mark_line(strokeWidth=2).encode(tooltip=tooltip)
+    hover = base.mark_point(size=40, opacity=0, filled=True).encode(tooltip=tooltip)
+    edges = (
+        base.transform_filter("datum.partial")
+        .mark_point(size=110, filled=False, strokeWidth=2)
+        .encode(tooltip=tooltip)
+    )
+    st.altair_chart(theme.style_chart(lines + hover + edges), use_container_width=True, theme=None)
+
+    partial = sorted({r["month"] for r in rows if r["partial"]})
+    blanked = sum(1 for r in rows if r["complaints"] is None)
+    notes = ["Counts by month the CFPB received the complaint."]
+    if partial:
+        months = ", ".join(f"{m:%b %Y}" for m in partial)
+        notes.append(
+            f"Ringed points are partial months ({months}): fewer days, not fewer problems."
+        )
+    if blanked:
+        notes.append(
+            f"{blanked} month(s) with fewer than {data.MIN_CELL} complaints are left blank."
+        )
+    theme.note(st, " ".join(notes))
+
+    with st.expander("Data behind this chart"):
+        table = frame[["month", "segment", "shown", "partial"]].rename(
+            columns={
+                "month": "Month",
+                "segment": "Segment",
+                "shown": "Complaints",
+                "partial": "Partial month",
+            }
+        )
+        st.dataframe(
+            table,
+            hide_index=True,
+            use_container_width=True,
+            column_config={"Month": st.column_config.DateColumn(format="MMM YYYY")},
+        )
+        st.download_button(
+            "Download CSV",
+            table.to_csv(index=False).encode("utf-8"),
+            file_name="monthly_trend.csv",
+            mime="text/csv",
+        )

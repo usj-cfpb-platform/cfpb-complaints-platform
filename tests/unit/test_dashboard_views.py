@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from dashboard import views
 
 
@@ -22,3 +24,22 @@ def test_headline_handles_empty_and_missing_segment():
     head = views.headline([{"segment": "transfers_payments", "complaints": 3}])
     assert head["segments"]["deposit_accounts"] == 0
     assert head["timely_pct"] is None
+
+
+def test_trend_rows_flag_partial_edges_and_blank_small_cells():
+    rows = [
+        {"segment": "deposit_accounts", "year_month": "2026-09", "complaints": 4000},
+        {"segment": "deposit_accounts", "year_month": "2026-10", "complaints": 5},
+        {"segment": "transfers_payments", "year_month": "2026-11", "complaints": 900},
+    ]
+    out = views.trend_rows(rows, date(2026, 9, 15), date(2026, 11, 23))
+    assert [r["partial"] for r in out] == [True, False, True]
+    assert out[0]["segment"] == "Deposit accounts"
+    assert out[1]["complaints"] is None and out[1]["shown"] == "<10"
+    assert out[2]["complaints"] == 900 and out[2]["month"] == date(2026, 11, 1)
+
+
+def test_trend_rows_whole_months_are_not_partial():
+    rows = [{"segment": "deposit_accounts", "year_month": "2024-02", "complaints": 50}]
+    assert views.trend_rows(rows, date(2024, 2, 1), date(2024, 2, 29))[0]["partial"] is False
+    assert views.trend_rows(rows, None, None)[0]["partial"] is False
