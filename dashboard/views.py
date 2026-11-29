@@ -15,6 +15,8 @@ from typing import Any
 from dashboard import data, theme
 
 Query = Callable[..., list[dict[str, Any]]]
+LOG_TICKS = [10, 100, 1_000, 10_000, 100_000, 1_000_000]  # one grid line per power of ten
+TOP_ISSUES = 10
 
 
 def _day(value: Any) -> str:
@@ -175,6 +177,7 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
             "complaints:Q",
             title="Complaints per month" + (" (log scale)" if scale == "Log" else ""),
             scale=alt.Scale(type="log") if scale == "Log" else alt.Scale(zero=True),
+            axis=alt.Axis(values=LOG_TICKS) if scale == "Log" else alt.Axis(),
         ),
         color=color,
     )
@@ -230,3 +233,137 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
             file_name="monthly_trend.csv",
             mime="text/csv",
         )
+
+
+# --------------------------------------------------------------------------- issues
+
+
+def issue_summary(rows: list[Mapping[str, Any]], top: int = TOP_ISSUES) -> dict[str, Any]:
+    """Per segment: the top issues (small cells masked), the rest folded, fund-access share."""
+    out: dict[str, Any] = {}
+    for seg, items in data.by_segment(rows).items():
+        if seg not in data.SEGMENTS:
+            continue
+        items = sorted(items, key=lambda r: r.get("complaints") or 0, reverse=True)
+        total = sum(r.get("complaints") or 0 for r in items)
+        fund = sum(
+            r.get("complaints") or 0 for r in items if r.get("issue") in data.FUND_ACCESS_ISSUES
+        )
+        shown = data.mask_small_cells(items[:top])
+        for row in shown:
+            row["fund_access"] = row.get("issue") in data.FUND_ACCESS_ISSUES
+        out[seg] = {
+            "total": total,
+            "issues": len(items),
+            "top": shown,
+            "rest": total - sum(r.get("complaints") or 0 for r in items[:top]),
+            "fund_access_complaints": fund,
+            "fund_access_pct": round(100 * fund / total, 2) if total else None,
+            "fund_access_labels_present": any(
+                r.get("issue") in data.FUND_ACCESS_ISSUES for r in items
+            ),
+        }
+    return out
+
+
+def issues(st: Any, q: Query) -> None:
+    import altair as alt
+    import pandas as pd
+
+    st.subheader("What people complain about", anchor=False)
+    rows = q("issue_mix")
+    summary = issue_summary(rows)
+    if not any(s["total"] for s in summary.values()):
+        st.warning("No complaints match this selection.")
+        return
+
+    cols = st.columns(len(data.SEGMENTS))
+    for col, seg in zip(cols, data.SEGMENTS, strict=True):
+        info = summary.get(seg) or {}
+        if not info.get("total"):
+            col.metric(f"Fund-access share · {data.segment_label(seg)}", "–")
+        elif info["fund_access_labels_present"]:
+            col.metric(
+                f"Fund-access share · {data.segment_label(seg)}",
+                data.fmt_pct(info["fund_access_pct"]),
+                help="Complaints labelled “Money was not available when promised” or "
+                "“Trouble accessing funds in your mobile or digital wallet”, "
+                "as a share of the segment.",
+            )
+        else:
+            col.metric(f"Fund-access share · {data.segment_label(seg)}", "No label")
+    theme.note(
+        st,
+        "Fund-access problems are highlighted in coral. Only the transfers product has issue "
+        "labels for them; on deposit accounts such problems sit inside broader labels such as "
+        "“Managing an account” (sub-issues not analysed), so the two segments cannot be ranked "
+        "on fund access. The two products also use different CFPB issue lists.",
+    )
+
+    top_share = max(
+        (r.get("share_pct") or 0 for s in summary.values() for r in s.get("top", [])), default=0
+    )
+    for seg in data.SEGMENTS:
+        info = summary.get(seg) or {}
+        if not info.get("total"):
+            continue
+        st.markdown(
+            f"#### {data.segment_label(seg)} · {info['total']:,} complaints, "
+            f"{info['issues']} issue labels"
+        )
+        frame = pd.DataFrame([r for r in info["top"] if r.get("share_pct") is not None])
+        if frame.empty:
+            st.caption("Every issue here has fewer than 10 complaints.")
+            continue
+        bars = (
+            alt.Chart(frame)
+            .mark_bar(cornerRadiusEnd=2, height={"band": 0.7})
+            .encode(
+                y=alt.Y("issue:N", sort="-x", title=None, axis=alt.Axis(labelLimit=380)),
+                x=alt.X(
+                    "share_pct:Q",
+                    title="Share of the segment's complaints (%)",
+                    scale=alt.Scale(domain=[0, max(5, top_share * 1.05)]),
+                ),
+                color=alt.condition(
+                    "datum.fund_access",
+                    alt.value(theme.ALERT),
+                    alt.value(theme.SEGMENT_COLORS[seg]),
+                ),
+                tooltip=[
+                    alt.Tooltip("issue:N", title="Issue"),
+                    alt.Tooltip("complaints_display:N", title="Complaints"),
+                    alt.Tooltip("share_pct:Q", title="Share %", format=".2f"),
+                ],
+            )
+        )
+        st.altair_chart(
+            theme.style_chart(bars, height=28 * len(frame) + 40),
+            use_container_width=True,
+            theme=None,
+        )
+        if info["rest"]:
+            st.caption(
+                f"Other {info['issues'] - len(info['top'])} issue labels: "
+                f"{info['rest']:,} complaints ({100 * info['rest'] / info['total']:.1f} %)."
+            )
+
+    with st.expander("All issues (table)"):
+        table = pd.DataFrame(data.mask_small_cells(rows))
+        if not table.empty:
+            table["segment"] = table["segment"].map(data.segment_label)
+            table = table[["segment", "issue", "complaints_display", "share_pct"]].rename(
+                columns={
+                    "segment": "Segment",
+                    "issue": "Issue",
+                    "complaints_display": "Complaints",
+                    "share_pct": "Share of segment %",
+                }
+            )
+            st.dataframe(table, hide_index=True, use_container_width=True)
+            st.download_button(
+                "Download CSV",
+                table.to_csv(index=False).encode("utf-8"),
+                file_name="issue_mix.csv",
+                mime="text/csv",
+            )

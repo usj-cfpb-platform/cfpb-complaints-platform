@@ -56,3 +56,28 @@ def test_peak_months_ignores_partial_and_blank_months():
     peak = views.peak_months(rows)["S"]
     assert peak["month"] == date(2024, 2, 1)
     assert peak["times_median"] == 8.3  # 1000 / median 120
+
+
+def test_issue_summary_top_rest_and_fund_access():
+    rows = [
+        {"segment": "transfers_payments", "issue": "Fraud or scam", "complaints": 600},
+        {
+            "segment": "transfers_payments",
+            "issue": "Money was not available when promised",
+            "complaints": 300,
+        },
+        {
+            "segment": "transfers_payments",
+            "issue": "Rare issue",
+            "complaints": 4,
+            "below_min_cell": True,
+        },
+        {"segment": "deposit_accounts", "issue": "Managing an account", "complaints": 50},
+    ]
+    out = views.issue_summary(rows, top=2)
+    transfers = out["transfers_payments"]
+    assert transfers["total"] == 904 and transfers["rest"] == 4
+    assert transfers["fund_access_pct"] == round(100 * 300 / 904, 2)
+    assert [r["fund_access"] for r in transfers["top"]] == [False, True]
+    deposits = out["deposit_accounts"]
+    assert deposits["fund_access_labels_present"] is False and deposits["fund_access_pct"] == 0
