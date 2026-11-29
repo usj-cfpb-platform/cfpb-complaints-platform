@@ -8,3 +8,8 @@ requests==2.32.3
 pyspark==3.5.3
 # pymongo: Turn 4 serving-layer tests (same version as requirements.txt).
 pymongo==4.10.1
+# streamlit: Turn 6 dashboard tests (AppTest). Same versions as requirements.txt / the image.
+streamlit==1.40.1
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==18.1.0
