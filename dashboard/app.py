@@ -60,14 +60,21 @@ def load_bounds(_db: Any) -> tuple[date | None, date | None]:
 # --------------------------------------------------------------------------- sidebar
 
 
+def reset_filters(low: date | None, high: date | None) -> None:
+    """Button callback: runs before the rerun, so every widget redraws with its default."""
+    for seg in data.SEGMENTS:
+        st.session_state[f"f_seg_{seg}"] = True
+    st.session_state["f_dates"] = (low, high) if low and high else ()
+    for key in data.FILTER_FIELDS:
+        st.session_state[f"f_{key}"] = []
+
+
 def sidebar(options: dict[str, list[str]], bounds: tuple[date | None, date | None]) -> dict:
     """Collect the raw selection; validation happens in ``data.validate_filters``."""
     sb = st.sidebar
     sb.header("Filters")
-    if sb.button("Reset filters", use_container_width=True):
-        for key in list(st.session_state):
-            if key.startswith("f_"):
-                del st.session_state[key]
+    low, high = bounds
+    sb.button("Reset filters", use_container_width=True, on_click=reset_filters, args=(low, high))
 
     sb.subheader("Segment")
     segments = [
@@ -77,7 +84,6 @@ def sidebar(options: dict[str, list[str]], bounds: tuple[date | None, date | Non
     ]
 
     sb.subheader("Period")
-    low, high = bounds
     picked = sb.date_input(
         "Date received (from – to)",
         value=(low, high) if low and high else (),
