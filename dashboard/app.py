@@ -13,7 +13,7 @@ from typing import Any
 
 import streamlit as st
 
-from dashboard import data, theme
+from dashboard import data, theme, views
 
 DISCLAIMER = (
     "Complaint counts reflect complaints submitted to and published by the CFPB. They do not "
@@ -40,6 +40,16 @@ def get_db() -> Any:
 @st.cache_data(ttl=600, show_spinner=False)
 def load_options(_db: Any) -> dict[str, list[str]]:
     return data.filter_options(_db)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def run_query(_db: Any, name: str, filters: dict, **kwargs: Any) -> list[dict[str, Any]]:
+    return data.fetch(_db, name, filters, **kwargs)
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def load_latest_run(_db: Any) -> dict[str, Any] | None:
+    return data.latest_run(_db)
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -125,6 +135,18 @@ def main() -> None:
         st.stop()
 
     theme.note(st, f"Showing: {data.describe_filters(check.filters)}")
+
+    def q(name: str, **kwargs: Any) -> list[dict[str, Any]]:
+        return run_query(db, name, check.filters, **kwargs)
+
+    tabs = st.tabs(["Overview"])
+    try:
+        with tabs[0]:
+            views.overview(st, q, load_latest_run(db))
+    except data.DataUnavailable as exc:
+        get_db.clear()
+        st.error(str(exc))
+
     st.info(DISCLAIMER)
 
 

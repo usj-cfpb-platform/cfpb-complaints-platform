@@ -22,7 +22,7 @@ SEGMENT_COLORS = {"deposit_accounts": GOLD, "transfers_payments": STEEL}
 CSS = f"""
 <style>
 h1, h2, h3, h4 {{ font-family: Georgia, 'Times New Roman', serif; letter-spacing: .01em; }}
-h1 {{ color: {IVORY}; font-weight: 600; border-bottom: 1px solid {GOLD};
+h1 {{ color: {IVORY}; font-weight: 600; font-size: 2.1rem; border-bottom: 1px solid {GOLD};
       padding-bottom: .35rem; margin-bottom: .2rem; }}
 h2, h3 {{ color: {GOLD}; font-weight: 500; }}
 [data-testid="stSidebar"] {{ border-right: 1px solid {RULE}; }}
