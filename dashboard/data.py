@@ -189,6 +189,11 @@ def latest_run(db: Any) -> dict[str, Any] | None:
     return _guard(lambda: db[PIPELINE_RUNS].find_one({}, sort=[("finished_at", -1)]))
 
 
+def recent_runs(db: Any, limit: int = 5) -> list[dict[str, Any]]:
+    """The last few ``pipeline_runs`` documents, newest first (history table)."""
+    return _guard(lambda: list(db[PIPELINE_RUNS].find({}, sort=[("finished_at", -1)], limit=limit)))
+
+
 def date_bounds(db: Any) -> tuple[date | None, date | None]:
     """Earliest and latest ``date_received`` in the serving layer."""
 

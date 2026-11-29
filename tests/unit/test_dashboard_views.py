@@ -138,3 +138,39 @@ def test_lag_rows_need_enough_valid_lags():
     out = views.lag_rows(rows)
     assert {r["segment"] for r in out} == {"Deposit accounts"}
     assert [r["statistic"] for r in out] == ["Median", "Mean", "90th percentile"]
+
+
+RUN = {
+    "load_run_id": "load_x",
+    "quality_run_id": "spark_x",
+    "quality_gate": "WARN",
+    "balanced": True,
+    "raw": {
+        "raw_rows": 1000,
+        "rejected_identity": 5,
+        "filtered_out_of_scope": 700,
+        "rejected_date": 2,
+        "duplicates_removed": 40,
+        "filtered_out_after_dedup": 3,
+    },
+    "curated": {"reported_by_spark": 250, "read_by_loader": 250},
+    "mongodb": {"documents_after_load": 250},
+    "checks": {"mongo_equals_curated": True},
+    "quality_dimensions": {"validity": ["PASS"], "freshness": ["PASS", "WARN"]},
+}
+
+
+def test_funnel_closes_the_reconciliation_equation():
+    flow = views.funnel(RUN)
+    assert flow["unbalanced_rows"] == 0
+    assert flow["steps"][0]["rows"] == 1000 and flow["steps"][1]["rows"] == -5
+    assert flow["steps"][-1]["rows"] == 250
+    broken = {**RUN, "curated": {"reported_by_spark": 240}}
+    assert views.funnel(broken)["unbalanced_rows"] == 10
+    assert views.funnel({})["unbalanced_rows"] is None
+
+
+def test_worst_status_per_dimension():
+    assert views._worst(["PASS", "WARN"]) == "WARN"
+    assert views._worst(["pass", "fail", "warn"]) == "FAIL"
+    assert views._worst([]) == "PASS"

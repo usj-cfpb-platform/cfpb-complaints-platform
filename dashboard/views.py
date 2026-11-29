@@ -709,7 +709,12 @@ def routing_lag(st: Any, q: Query) -> None:
                 ],
             )
         )
-        st.altair_chart(theme.style_chart(bars, height=230), use_container_width=True, theme=None)
+        values = bars.mark_text(align="left", dx=4, font=theme.SERIF, color=theme.IVORY).encode(
+            text=alt.Text("days:Q", format=".1f"), color=alt.value(theme.IVORY)
+        )
+        st.altair_chart(
+            theme.style_chart(bars + values, height=230), use_container_width=True, theme=None
+        )
         theme.note(
             st,
             "The mean sits above the median because a few complaints wait much longer; the 90th "
@@ -736,3 +741,144 @@ def routing_lag(st: Any, q: Query) -> None:
             "Negative and missing lags are excluded from the statistics above, not set to zero "
             "(quality rule from Turn 3)."
         )
+
+
+# --------------------------------------------------------------------------- pipeline health
+
+FUNNEL_STEPS = (
+    ("rejected_identity", "Rejected: missing or invalid Complaint ID"),
+    ("filtered_out_of_scope", "Filtered: product outside option 15"),
+    ("rejected_date", "Rejected: invalid date received"),
+    ("duplicates_removed", "Removed: duplicate versions (newest kept)"),
+    ("filtered_out_after_dedup", "Filtered: newest version left option 15"),
+)
+
+
+def funnel(run: Mapping[str, Any]) -> dict[str, Any]:
+    """Raw -> curated -> MongoDB counts and whether the equation closes."""
+    raw = run.get("raw") or {}
+    curated = run.get("curated") or {}
+    mongo = run.get("mongodb") or {}
+    steps = [{"step": "Raw rows read (MinIO raw zone)", "rows": raw.get("raw_rows")}]
+    steps += [{"step": label, "rows": -(raw.get(key) or 0)} for key, label in FUNNEL_STEPS]
+    steps += [
+        {"step": "Curated rows (Spark Parquet)", "rows": curated.get("reported_by_spark")},
+        {"step": "Curated rows read by the loader", "rows": curated.get("read_by_loader")},
+        {"step": "Documents in MongoDB after load", "rows": mongo.get("documents_after_load")},
+    ]
+    known = raw.get("raw_rows") is not None and curated.get("reported_by_spark") is not None
+    gap = (
+        raw["raw_rows"]
+        - sum(raw.get(key) or 0 for key, _ in FUNNEL_STEPS)
+        - curated["reported_by_spark"]
+        if known
+        else None
+    )
+    return {"steps": steps, "unbalanced_rows": gap}
+
+
+def _worst(statuses: list[str]) -> str:
+    upper = {str(x).upper() for x in statuses or []}
+    return "FAIL" if "FAIL" in upper else "WARN" if "WARN" in upper else "PASS"
+
+
+def _signed(rows: int | None) -> str:
+    if rows is None:
+        return "–"
+    return f"{rows:+,}" if rows < 0 else f"{rows:,}"
+
+
+def _status_badge(value: Any) -> str:
+    text = str(value or "–").upper()
+    color = {"PASS": theme.GOOD, "WARN": theme.GOLD, "FAIL": theme.ALERT}.get(text, theme.MUTED)
+    return f'<span style="color:{color};font-weight:600">{text}</span>'
+
+
+def pipeline_health(st: Any, run: Mapping[str, Any] | None, history: list[dict]) -> None:
+    import pandas as pd
+
+    st.subheader("Pipeline health", anchor=False)
+    st.caption(
+        "Describes the latest load of the whole serving layer; sidebar filters do not apply."
+    )
+    if not run:
+        st.warning("No pipeline run recorded yet: load MongoDB with `python -m database.load`.")
+        return
+
+    checks = run.get("checks") or {}
+    mongo = run.get("mongodb") or {}
+    cols = st.columns(4)
+    cols[0].metric("Reconciliation", "Balanced" if run.get("balanced") else "NOT balanced")
+    cols[1].metric("Quality gate", str(run.get("quality_gate") or "–").upper())
+    cols[2].metric("Documents served", data.fmt_count(mongo.get("documents_after_load")))
+    cols[3].metric("Load finished", _day(run.get("finished_at")))
+    if not run.get("balanced"):
+        failed = ", ".join(k for k, ok in checks.items() if not ok) or "unknown check"
+        st.error(f"The last load did not reconcile ({failed}). Do not trust the figures above.")
+
+    st.markdown("#### From raw files to the dashboard")
+    flow = funnel(run)
+    table = pd.DataFrame([{"Step": s["step"], "Rows": _signed(s["rows"])} for s in flow["steps"]])
+    st.dataframe(table, hide_index=True, use_container_width=True)
+    gap = flow["unbalanced_rows"]
+    theme.note(
+        st,
+        "Every raw row is accounted for: raw = rejected + filtered + duplicates + curated "
+        + f"(gap: <b>{'–' if gap is None else f'{gap:,}'}</b> rows)."
+        + " The loader then checks that MongoDB holds exactly the curated rows.",
+    )
+    if checks:
+        st.markdown(
+            " · ".join(
+                f"{name.replace('_', ' ')}: {_status_badge('PASS' if ok else 'FAIL')}"
+                for name, ok in checks.items()
+            ),
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("#### Data quality (Spark run " + str(run.get("quality_run_id") or "–") + ")")
+    dims = run.get("quality_dimensions") or {}
+    if dims:
+        st.markdown(
+            " · ".join(
+                f"{dim}: {_status_badge(_worst(statuses))}" for dim, statuses in dims.items()
+            ),
+            unsafe_allow_html=True,
+        )
+    warned = run.get("quality_warned_checks") or []
+    if warned:
+        theme.note(
+            st,
+            "Warnings (the run continues, but they are reported): "
+            + ", ".join(f"<code>{w}</code>" for w in warned)
+            + ". Thresholds: <code>config/quality_rules.yaml</code>.",
+        )
+
+    fresh = run.get("freshness") or {}
+    st.markdown("#### Freshness")
+    st.markdown(
+        f"Newest complaint received: **{_day(fresh.get('latest_date_received'))}** · "
+        f"newest ingestion from the CFPB: **{_day(fresh.get('latest_ingested_at'))}** · "
+        f"serving layer refreshed: **{_day(fresh.get('serving_refreshed_at'))}**"
+    )
+
+    if history:
+        with st.expander("Recent loads"):
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Load": h.get("load_run_id"),
+                            "Finished": _day(h.get("finished_at")),
+                            "Quality gate": str(h.get("quality_gate") or "–").upper(),
+                            "Balanced": "yes" if h.get("balanced") else "no",
+                            "Documents": data.fmt_count(
+                                (h.get("mongodb") or {}).get("documents_after_load")
+                            ),
+                        }
+                        for h in history
+                    ]
+                ),
+                hide_index=True,
+                use_container_width=True,
+            )

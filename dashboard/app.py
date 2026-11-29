@@ -52,6 +52,11 @@ def load_latest_run(_db: Any) -> dict[str, Any] | None:
     return data.latest_run(_db)
 
 
+@st.cache_data(ttl=60, show_spinner=False)
+def load_history(_db: Any) -> list[dict[str, Any]]:
+    return data.recent_runs(_db)
+
+
 @st.cache_data(ttl=600, show_spinner=False)
 def load_bounds(_db: Any) -> tuple[date | None, date | None]:
     return data.date_bounds(_db)
@@ -157,6 +162,7 @@ def main() -> None:
             "Geography and channel",
             "Responses and companies",
             "Routing lag",
+            "Pipeline health",
         ]
     )
     try:
@@ -172,6 +178,8 @@ def main() -> None:
             views.responses(st, q)
         with tabs[5]:
             views.routing_lag(st, q)
+        with tabs[6]:
+            views.pipeline_health(st, load_latest_run(db), load_history(db))
     except data.DataUnavailable as exc:
         get_db.clear()
         st.error(str(exc))
