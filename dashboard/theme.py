@@ -1,0 +1,50 @@
+"""Look and feel of the dashboard ("Midnight" theme).
+
+Colours live here and in ``.streamlit/config.toml`` only, so the whole dashboard can be restyled
+in one place. The segment colours are fixed: deposit accounts are always gold and transfers are
+always steel blue, on every chart, so a reader never has to re-learn the legend.
+"""
+
+from __future__ import annotations
+
+NAVY = "#0E1A2B"
+PANEL = "#16263D"
+RULE = "#2A3B55"
+IVORY = "#ECE6D6"
+MUTED = "#A9A391"
+GOLD = "#C9A54C"
+STEEL = "#7FA7D1"
+ALERT = "#D9826A"
+GOOD = "#8DBF8B"
+
+SEGMENT_COLORS = {"deposit_accounts": GOLD, "transfers_payments": STEEL}
+
+CSS = f"""
+<style>
+h1, h2, h3, h4 {{ font-family: Georgia, 'Times New Roman', serif; letter-spacing: .01em; }}
+h1 {{ color: {IVORY}; font-weight: 600; border-bottom: 1px solid {GOLD};
+      padding-bottom: .35rem; margin-bottom: .2rem; }}
+h2, h3 {{ color: {GOLD}; font-weight: 500; }}
+[data-testid="stSidebar"] {{ border-right: 1px solid {RULE}; }}
+[data-testid="stSidebar"] h2 {{ font-size: 1.05rem; text-transform: uppercase;
+      letter-spacing: .12em; color: {MUTED}; }}
+[data-testid="stMetric"] {{ background: {PANEL}; border: 1px solid {RULE};
+      border-top: 2px solid {GOLD}; border-radius: 2px; padding: .8rem 1rem; }}
+[data-testid="stMetricLabel"] p {{ color: {MUTED}; text-transform: uppercase;
+      font-size: .78rem; letter-spacing: .08em; }}
+[data-testid="stMetricValue"] {{ font-family: Georgia, serif; color: {IVORY}; }}
+.cfpb-note {{ color: {MUTED}; font-size: .86rem; border-left: 2px solid {GOLD};
+      padding: .2rem .7rem; margin: .4rem 0 1rem 0; }}
+.cfpb-scope {{ color: {MUTED}; font-size: .9rem; margin-top: -.2rem; }}
+</style>
+"""
+
+
+def apply(st) -> None:
+    """Inject the small stylesheet (serif headings, framed metrics, caption notes)."""
+    st.markdown(CSS, unsafe_allow_html=True)
+
+
+def note(st, text: str) -> None:
+    """A quiet, gold-ruled caption under a chart: what is counted and how to read it."""
+    st.markdown(f'<div class="cfpb-note">{text}</div>', unsafe_allow_html=True)

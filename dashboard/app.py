@@ -1,35 +1,131 @@
-"""Streamlit dashboard (placeholder for Turn 6). Shows service health only, no data yet."""
+"""Streamlit dashboard for option 15: access to deposited and transferred funds (Turn 6).
+
+Run inside the stack with ``docker compose up -d dashboard`` and open http://localhost:8501.
+Every number comes from MongoDB through ``dashboard.data`` -> ``database.queries``; this file
+only lays out the sidebar and the views.
+"""
 
 from __future__ import annotations
 
 import os
+from datetime import date
+from typing import Any
 
 import streamlit as st
-from pymongo import MongoClient
-from pymongo.errors import PyMongoError
 
-st.set_page_config(page_title="CFPB Complaints Platform", layout="wide")
-st.title("Banking Complaints Data Platform")
-st.caption("Placeholder: analytical views are built in Turn 6.")
+from dashboard import data, theme
 
-
-@st.cache_resource
-def mongo_client() -> MongoClient:
-    return MongoClient(os.environ.get("MONGO_URI", ""), serverSelectionTimeoutMS=2000)
-
-
-def mongo_status() -> tuple[bool, str]:
-    try:
-        mongo_client().admin.command("ping")
-        return True, "MongoDB reachable"
-    except PyMongoError as exc:
-        return False, f"MongoDB unavailable: {type(exc).__name__}"
-
-
-ok, message = mongo_status()
-(st.success if ok else st.error)(message)
-
-st.info(
-    "Complaint counts reflect complaints submitted to and published by the CFPB. "
-    "They do not measure customers, market share, harm or service quality."
+DISCLAIMER = (
+    "Complaint counts reflect complaints submitted to and published by the CFPB. They do not "
+    "measure customers, market share, harm or service quality."
 )
+
+st.set_page_config(
+    page_title="Access to Funds · CFPB Complaints",
+    page_icon="🏛️",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+theme.apply(st)
+
+
+# --------------------------------------------------------------------------- cached reads
+
+
+@st.cache_resource(show_spinner=False)
+def get_db() -> Any:
+    return data.connect(uri=os.environ.get("MONGO_URI"), name=os.environ.get("MONGO_DB"))
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def load_options(_db: Any) -> dict[str, list[str]]:
+    return data.filter_options(_db)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def load_bounds(_db: Any) -> tuple[date | None, date | None]:
+    return data.date_bounds(_db)
+
+
+# --------------------------------------------------------------------------- sidebar
+
+
+def sidebar(options: dict[str, list[str]], bounds: tuple[date | None, date | None]) -> dict:
+    """Collect the raw selection; validation happens in ``data.validate_filters``."""
+    sb = st.sidebar
+    sb.header("Filters")
+    if sb.button("Reset filters", use_container_width=True):
+        for key in list(st.session_state):
+            if key.startswith("f_"):
+                del st.session_state[key]
+
+    sb.subheader("Segment")
+    segments = [
+        seg
+        for seg in data.SEGMENTS
+        if sb.checkbox(data.segment_label(seg), value=True, key=f"f_seg_{seg}")
+    ]
+
+    sb.subheader("Period")
+    low, high = bounds
+    picked = sb.date_input(
+        "Date received (from – to)",
+        value=(low, high) if low and high else (),
+        min_value=low,
+        max_value=high,
+        format="DD/MM/YYYY",
+        key="f_dates",
+    )
+    picked = tuple(picked) if isinstance(picked, list | tuple) else (picked,)
+    date_from = picked[0] if len(picked) > 0 else None
+    date_to = picked[1] if len(picked) > 1 else None
+
+    sb.subheader("Refine")
+    labels = {
+        "product": "Product",
+        "issue": "Issue",
+        "state": "State",
+        "channel": "Submission channel",
+        "company": f"Company (largest {data.COMPANY_OPTIONS_LIMIT})",
+    }
+    chosen = {
+        key: sb.multiselect(label, options.get(key, []), key=f"f_{key}", placeholder="All")
+        for key, label in labels.items()
+    }
+    sb.caption("Empty list = no restriction. Groups under 10 complaints are shown as “<10”.")
+    return {"segment": segments, "date_from": date_from, "date_to": date_to, **chosen}
+
+
+# --------------------------------------------------------------------------- page
+
+
+def main() -> None:
+    st.title("Access to Deposited and Transferred Funds")
+    st.markdown(
+        '<p class="cfpb-scope">CFPB consumer complaints · checking and savings accounts, '
+        "money transfers and digital payments (option 15)</p>",
+        unsafe_allow_html=True,
+    )
+
+    try:
+        db = get_db()
+        options, bounds = load_options(db), load_bounds(db)
+    except data.DataUnavailable as exc:
+        get_db.clear()  # retry the connection on the next reload
+        st.error(str(exc))
+        st.info(DISCLAIMER)
+        st.stop()
+
+    check = data.validate_filters(sidebar(options, bounds), bounds, options)
+    for warning in check.warnings:
+        st.warning(warning)
+    if not check.ok:
+        for error in check.errors:
+            st.error(error)
+        st.stop()
+
+    theme.note(st, f"Showing: {data.describe_filters(check.filters)}")
+    st.info(DISCLAIMER)
+
+
+main()
