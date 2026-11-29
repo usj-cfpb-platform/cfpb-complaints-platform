@@ -528,3 +528,104 @@ def geography(st: Any, q: Query) -> None:
         "Channel is how the consumer submitted the complaint (web, phone, referral…). "
         "Channels under 10 complaints are left out of the chart.",
     )
+
+
+# ----------------------------------------------------------------- responses and companies
+
+
+def _grouped_share_bars(alt: Any, frame: Any, category: str, title: str) -> Any:
+    """Horizontal bars, one row per category, the two segments side by side (same colours)."""
+    return (
+        alt.Chart(frame)
+        .mark_bar(cornerRadiusEnd=2)
+        .encode(
+            y=alt.Y(f"{category}:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320)),
+            yOffset=alt.YOffset("segment:N"),
+            x=alt.X("share_pct:Q", title="Share of the segment's complaints (%)"),
+            color=alt.Color("segment:N", scale=theme.segment_scale(alt), title=None),
+            tooltip=[
+                alt.Tooltip("segment:N", title="Segment"),
+                alt.Tooltip(f"{category}:N", title=title),
+                alt.Tooltip("complaints_display:N", title="Complaints"),
+                alt.Tooltip("share_pct:Q", title="Share %", format=".2f"),
+            ],
+        )
+    )
+
+
+def responses(st: Any, q: Query) -> None:
+    import altair as alt
+    import pandas as pd
+
+    st.subheader("How companies respond", anchor=False)
+    timely = {r.get("segment"): r for r in q("timely_rate")}
+    if not timely:
+        st.warning("No complaints match this selection.")
+        return
+
+    cols = st.columns(len(data.SEGMENTS))
+    for col, seg in zip(cols, data.SEGMENTS, strict=True):
+        row = timely.get(seg)
+        if not row:
+            col.metric(f"Timely response · {data.segment_label(seg)}", "–")
+            continue
+        answered = (row.get("timely_yes") or 0) + (row.get("timely_no") or 0)
+        col.metric(
+            f"Timely response · {data.segment_label(seg)}",
+            data.fmt_pct(row.get("timely_pct")),
+            help=f"{row.get('timely_yes', 0):,} on time out of {answered:,} answered.",
+        )
+    theme.note(
+        st,
+        "Timely = the company answered within the CFPB's deadline (about 15 days). It says "
+        "nothing about whether the answer solved the problem.",
+    )
+
+    mix = [r for r in data.mask_small_cells(q("company_response_mix")) if r.get("share_pct")]
+    if mix:
+        st.markdown("#### Company response")
+        frame = pd.DataFrame(mix)
+        frame["segment"] = frame["segment"].map(data.segment_label)
+        chart = _grouped_share_bars(alt, frame, "company_response", "Response")
+        height = 34 * frame["company_response"].nunique() + 60
+        st.altair_chart(
+            theme.style_chart(chart, height=height), use_container_width=True, theme=None
+        )
+        theme.note(
+            st,
+            "“Closed with explanation” is the usual outcome; monetary relief means the company "
+            "paid or refunded the consumer. Responses are reported by the company, not verified "
+            "by the CFPB.",
+        )
+
+    st.markdown("#### Companies with the most complaints")
+    top = data.mask_small_cells(q("top_companies", limit=10))
+    if not top:
+        st.caption("No company has 10 or more complaints in this selection.")
+        return
+    cols = st.columns(len(data.SEGMENTS))
+    for col, seg in zip(cols, data.SEGMENTS, strict=True):
+        items = [r for r in top if r.get("segment") == seg]
+        col.markdown(f"**{data.segment_label(seg)}**")
+        if not items:
+            col.caption("No company in this selection.")
+            continue
+        table = pd.DataFrame(
+            {
+                "#": [r.get("rank") for r in items],
+                "Company": [r.get("company") for r in items],
+                "Complaints": [r.get("complaints_display") for r in items],
+                "Share %": [r.get("share_pct") for r in items],
+            }
+        )
+        col.dataframe(
+            table,
+            hide_index=True,
+            use_container_width=True,
+            column_config={"Share %": st.column_config.NumberColumn(format="%.1f")},
+        )
+    theme.note(
+        st,
+        "This is a share of complaints, <b>not a quality ranking</b>: large banks and payment "
+        "apps have many more customers, so they receive more complaints.",
+    )

@@ -149,7 +149,9 @@ def main() -> None:
     def q(name: str, **kwargs: Any) -> list[dict[str, Any]]:
         return run_query(db, name, check.filters, **kwargs)
 
-    tabs = st.tabs(["Overview", "Trend", "Issues", "Geography and channel"])
+    tabs = st.tabs(
+        ["Overview", "Trend", "Issues", "Geography and channel", "Responses and companies"]
+    )
     try:
         with tabs[0]:
             views.overview(st, q, load_latest_run(db))
@@ -159,6 +161,8 @@ def main() -> None:
             views.issues(st, q)
         with tabs[3]:
             views.geography(st, q)
+        with tabs[4]:
+            views.responses(st, q)
     except data.DataUnavailable as exc:
         get_db.clear()
         st.error(str(exc))
