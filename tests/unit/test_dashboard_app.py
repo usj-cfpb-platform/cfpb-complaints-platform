@@ -72,6 +72,7 @@ def _rows(name: str, _filters: dict, **_kwargs) -> list[dict]:
             for s in segs
         ]
     field = {
+        "sub_issue_mix": "sub_issue",
         "issue_mix": "issue",
         "state_distribution": "state",
         "channel_mix": "channel",

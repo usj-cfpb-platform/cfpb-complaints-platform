@@ -40,6 +40,7 @@ def _doc(i: int, segment: str) -> dict:
             "date_sent_to_company": date(2024, 1 + i % 12, 1 + i % 27),
             "product": product,
             "issue": f"Issue {i % 3}",
+            "sub_issue": [f"Sub {i % 2}", None][i % 4 == 3],
             "state": ["CA", "NY", None][i % 3],
             "submitted_via": "Web",
             "company": f"Company {i % 2}",
@@ -100,6 +101,10 @@ def test_every_dashboard_query_runs_on_mongodb(loaded):
     for name in queries.CATALOGUE:
         rows = data.fetch(db, name, {})
         assert rows, f"{name} returned nothing"
+    subs = data.fetch(db, "sub_issue_mix", {}, issue="Issue 0")
+    assert {r["segment"] for r in subs} == {"deposit_accounts", "transfers_payments"}
+    for seg in ("deposit_accounts", "transfers_payments"):
+        assert sum(r["share_pct"] for r in subs if r["segment"] == seg) == pytest.approx(100, 0.1)
     head = views.headline(data.fetch(db, "timely_rate", {}))
     assert head["total"] == DEPOSITS + TRANSFERS
     assert head["segments"] == {"deposit_accounts": DEPOSITS, "transfers_payments": TRANSFERS}

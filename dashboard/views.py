@@ -360,6 +360,37 @@ def issues(st: Any, q: Query) -> None:
                 f"{data.fmt_count(info['rest'])} complaints{share}."
             )
 
+    issue_choices = [
+        r["issue"]
+        for seg in data.SEGMENTS
+        for r in (summary.get(seg) or {}).get("top", [])
+        if r.get("share_pct") is not None
+    ]
+    if issue_choices:
+        st.markdown("#### Inside one issue")
+        picked = st.selectbox(
+            "Show the sub-issues of",
+            list(dict.fromkeys(issue_choices)),
+            key="issue_drill",
+            help="Sub-issues are the CFPB's finer labels under an issue; not every issue has them.",
+        )
+        subs = data.mask_small_cells(q("sub_issue_mix", issue=picked))
+        if subs:
+            table = pd.DataFrame(subs)
+            table["segment"] = table["segment"].map(data.segment_label)
+            table = table[["segment", "sub_issue", "complaints_display", "share_pct"]].rename(
+                columns={
+                    "segment": "Segment",
+                    "sub_issue": "Sub-issue",
+                    "complaints_display": "Complaints",
+                    "share_pct": "Share of the issue %",
+                }
+            )
+            st.dataframe(table, hide_index=True, use_container_width=True)
+            st.caption(
+                "Share of the issue = sub-issue complaints ÷ all complaints with that issue."
+            )
+
     with st.expander("All issues (table)"):
         table = pd.DataFrame(data.mask_small_cells(rows))
         if not table.empty:

@@ -176,11 +176,64 @@ def describe_filters(filters: Mapping[str, Any]) -> str:
 # --------------------------------------------------------------------------- reads
 
 
+def sub_issue_mix(
+    filters: Mapping[str, Any] | None = None, issue: str = "", min_cell: int = MIN_CELL
+) -> list:
+    """Sub-issues inside one issue, per segment, with shares within that issue (brief section 8).
+
+    Same conventions as ``database.queries``: shared ``build_match`` filters, a missing value is
+    kept visible ("No sub-issue"), small groups are flagged ``below_min_cell``.
+    """
+    match = {**queries.build_match(filters), "issue": issue}
+    return [
+        {"$match": match},
+        {
+            "$group": {
+                "_id": {
+                    "segment": "$segment",
+                    "sub_issue": {"$ifNull": ["$sub_issue", "No sub-issue"]},
+                },
+                "complaints": {"$sum": 1},
+            }
+        },
+        {
+            "$project": {
+                "_id": 0,
+                "segment": "$_id.segment",
+                "sub_issue": "$_id.sub_issue",
+                "complaints": 1,
+            }
+        },
+        {
+            "$setWindowFields": {
+                "partitionBy": "$segment",
+                "output": {"issue_total": {"$sum": "$complaints"}},
+            }
+        },
+        {
+            "$addFields": {
+                "share_pct": {
+                    "$round": [
+                        {"$multiply": [100, {"$divide": ["$complaints", "$issue_total"]}]},
+                        2,
+                    ]
+                },
+                "below_min_cell": {"$lt": ["$complaints", min_cell]},
+            }
+        },
+        {"$sort": {"segment": 1, "complaints": -1}},
+    ]
+
+
+# Queries the dashboard may run: the shared catalogue plus the dashboard-only drill-down.
+DASHBOARD_QUERIES = {**queries.CATALOGUE, "sub_issue_mix": sub_issue_mix}
+
+
 def fetch(db: Any, name: str, filters: Mapping[str, Any] | None = None, **kwargs: Any) -> list:
-    """Run one query of ``database.queries.CATALOGUE`` with the validated filters."""
-    if name not in queries.CATALOGUE:
+    """Run one named query (``DASHBOARD_QUERIES``) with the validated filters."""
+    if name not in DASHBOARD_QUERIES:
         raise KeyError(f"Unknown query {name!r}")
-    pipeline = queries.CATALOGUE[name](dict(filters or {}), **kwargs)
+    pipeline = DASHBOARD_QUERIES[name](dict(filters or {}), **kwargs)
     return _guard(lambda: queries.run(db, pipeline))
 
 

@@ -217,3 +217,13 @@ def test_mask_small_cells():
     )
     assert rows[0]["complaints_display"] == "1,200" and rows[0]["share_pct"] == 60.0
     assert rows[1]["complaints_display"] == "<10" and rows[1]["share_pct"] is None
+
+
+def test_sub_issue_query_is_scoped_to_one_issue_and_shared_filters():
+    db = FakeDB()
+    db["complaints"] = FakeCollection(rows=[{"segment": "transfers_payments", "sub_issue": "X"}])
+    data.fetch(db, "sub_issue_mix", {"state": ["CA"]}, issue="Fraud or scam")
+    match = db["complaints"].pipelines[0][0]["$match"]
+    assert match == {"state": "CA", "issue": "Fraud or scam"}
+    stages = [next(iter(stage)) for stage in db["complaints"].pipelines[0]]
+    assert stages == ["$match", "$group", "$project", "$setWindowFields", "$addFields", "$sort"]
