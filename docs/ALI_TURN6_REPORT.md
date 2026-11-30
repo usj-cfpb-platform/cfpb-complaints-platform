@@ -115,3 +115,19 @@ Load `load_20261129T213603Z_332fb0` (Spark run `spark_20261129T212642Z_996f21`),
   would be the next analysis step.
 * Improvement I would prioritise: a scheduled refresh (API sync -> Spark -> load) so the freshness
   warning disappears and the "Latest data" card stays within a few days.
+
+## 9. Review fixes (Mhamad's review of PR #30, 30 Nov)
+
+| Review item | Change |
+|---|---|
+| Field coverage (brief 7) | Pipeline health: % missing per source field from `completeness_by_field` of the Spark quality report (read from MinIO); `not_applicable_fields` shown as "not applicable", not as missing |
+| Yearly counts and changes (brief 7) | Trend: complaints per year and segment with % change; empty for a segment's first year, partial years (current year, mid-year period edges, first year starting after January) and years under 10 complaints |
+| Fund access deposits vs transfers (Q2) | Issues: count and share within segment per segment's own definition, read from `config/settings.yaml` → `analysis.fund_access` (shared with the analysis); note on the different CFPB issue lists |
+| Definitions under every chart | Each view states what is counted and the denominator |
+| Visible limitations | 2017 product rename, partial periods, groups under 10, routing lag is not resolution time, companies are not ranked |
+| Sub-product filter | Sidebar; `sub_product` added to `database.queries.build_match` |
+| Questions this dashboard answers | Overview box with Q2 and Q3 and the tab that answers each |
+| Narrow screens | Metric cards wrap two per row under 1000 px instead of truncating (checked at 900 px) |
+| Colour-blind check | Gold vs steel blue stays distinct for protanopia and deuteranopia (ΔE about 76); coral highlight next to gold is weaker (ΔE about 20), so highlighted bars also get an outline |
+| Tests | Field coverage with not-applicable fields, quality report source, yearly change with partial years, fund-access definition and query, sub-product filter, empty selections |
+| Operating guide | `docs/operating_guide.md`, linked from the README |

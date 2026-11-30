@@ -51,6 +51,8 @@ docker-compose.yml   local service orchestration (MinIO, MongoDB, Spark, collect
 ## Quick start
 
 Prerequisites: Docker Desktop (Compose v2+), Git, about 6 GB free RAM for Docker.
+**Operating guide** (setup, full run order, schedule, tests, recovery, troubleshooting):
+[`docs/operating_guide.md`](docs/operating_guide.md).
 
 ```bash
 cp .env.example .env              # Windows PowerShell: Copy-Item .env.example .env
@@ -157,7 +159,9 @@ Reset only the serving layer: `docker compose exec mongodb mongosh -u <user> -p 
 ## Dashboard (Turn 6)
 
 Streamlit app at http://localhost:8501, served from MongoDB through the same `database.queries`
-pipelines as the analysis (plus two dashboard-only queries in `dashboard/data.py`).
+pipelines as the analysis (plus three dashboard-only queries in `dashboard/data.py`). The
+fund-access definition is read from `config/settings.yaml` → `analysis.fund_access`, declared once
+so the analysis and the dashboard count the same complaints.
 
 ```
 docker compose up -d dashboard          # after the MongoDB load
@@ -166,15 +170,15 @@ docker compose restart dashboard        # only needed after changing .streamlit/
 
 | Tab | Answers |
 |---|---|
-| Overview | Scope (option 15), period, headline counts per segment, pooled timely %, latest data |
-| Trend | Complaints per month and segment; partial months ringed; log scale; busiest month |
-| Issues | Top issues per segment (fund-access labels highlighted), sub-issues of any issue |
+| Overview | Questions this dashboard answers, scope (option 15), period, headline counts, pooled timely %, latest data |
+| Trend | Complaints per month and segment (partial months ringed, log scale, busiest month); yearly counts and % change |
+| Issues | Fund-access problems deposits vs transfers (count and share), top issues per segment, sub-issues |
 | Geography and channel | State tile map (share within segment, missing state counted), submission channels |
 | Responses and companies | Timely % per segment and per year, company response mix, top companies (not a ranking) |
 | Routing lag | Median, mean and p90 days from receipt to referral; invalid lags counted, not used |
-| Pipeline health | Raw -> curated -> MongoDB funnel (gap 0), loader checks, quality gate, freshness |
+| Pipeline health | Raw -> curated -> MongoDB funnel (gap 0), loader checks, quality gate, field coverage, freshness |
 
-Filters: date range, segment, product, issue, state, channel, company. Empty or reversed
+Filters: date range, segment, product, sub-product, issue, state, channel, company. Empty or reversed
 selections are refused with a message; groups under 10 complaints show as "<10"; a MongoDB outage
 shows a message instead of an error. Tests: `tests/unit/test_dashboard_*.py` (including whole-app
 AppTest) and `tests/integration/test_dashboard_mongo.py` (real MongoDB, CI). Report:
