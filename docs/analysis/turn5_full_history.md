@@ -51,6 +51,15 @@ Filters: none (all dates)
 | Money was not available when promised | 14,443 | 7.05 |
 | Managing, opening, or closing your mobile wallet account | 12,955 | 6.32 |
 
+## Q2 Fund-access theme (same theme, each segment's own CFPB labels)
+
+| Segment | Complaints | Fund-access | Share % | Labels counted |
+|---|---:|---:|---:|---|
+| deposit_accounts | 501,691 | 64,261 | 12.81 | sub_issue: Problem accessing account, Funds not received from closed account, Funds not handled or disbursed as instructed |
+| transfers_payments | 204,954 | 23,010 | 11.23 | issue: Money was not available when promised, Trouble accessing funds in your mobile or digital wallet |
+
+Limitation: the two segments use different CFPB issue lists, so the labels differ between segments. Both sides count the same theme (problems accessing funds), but not the same label text. A segment without a declared definition shows n/a, never 0 %.
+
 ## Q3 Timely company response (Yes / (Yes + No))
 
 | Segment | Valid | Timely % | 95 % CI | Missing/invalid |
