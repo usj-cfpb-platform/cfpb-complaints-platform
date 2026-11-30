@@ -33,6 +33,24 @@ domain:
   sub_products: []
   issues: []
 
+analysis:
+  # Fund-access theme for the option-15 question ("delays and problems accessing funds"), used by
+  # analytics/run_analysis.py and by the dashboard, so both count the same complaints.
+  # Each segment lists the exact CFPB labels for the SAME theme: the transfer products have no
+  # sub-issues and carry it in the issue list, deposit accounts carry it in sub-issues. The label
+  # text therefore differs between segments (limitation stated in docs/analysis.md).
+  # Labels read from the real data with `python -m analytics.run_analysis --list-sub-issues`.
+  fund_access:
+    deposit_accounts:
+      sub_issue:
+        - "Problem accessing account"
+        - "Funds not received from closed account"
+        - "Funds not handled or disbursed as instructed"
+    transfers_payments:
+      issue:
+        - "Money was not available when promised"
+        - "Trouble accessing funds in your mobile or digital wallet"
+
 source:
   full_csv_url: "https://files.consumerfinance.gov/ccdb/complaints.csv.zip"
   # Verify against https://cfpb.github.io/api/ccdb/api.html in Turn 2.
