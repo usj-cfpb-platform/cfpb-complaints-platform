@@ -87,6 +87,17 @@ One execution of the collector that:
 Overlap between runs is intended: complaints are published with a delay, so recent dates keep
 receiving new records. Duplicates are removed downstream by `complaint_id`.
 
+**Date field and older revisions (brief 6.2).** The collector filters on `date_received` (the
+only date the API filters on besides `date_sent_to_company`). The lookback overlap recovers late
+arrivals for recent receipt dates, but a complaint received long ago and **revised later** (for
+example a company response that changes after the window has passed) is not re-collected. Such
+revisions are reconciled by a **periodic full CSV reload** (`python -m ingestion.historical`
+stores a new run only when the source changed): Spark reads the newest complete full load plus
+every API batch and keeps the newest version per Complaint ID (rule D-013), and the MongoDB loader
+counts the changed documents as `updated`. `python -m scripts.diagnose_versions` shows field by
+field what changed between the CSV and the API versions (DEF-08 evidence: 183 real changes,
+mostly `company_response` "In progress" -> "Closed with explanation").
+
 ## 6. Completed batches and additive fields (Turn 2)
 
 **Completion rule (for Spark and every other reader).** Process a raw batch only if it is complete:
