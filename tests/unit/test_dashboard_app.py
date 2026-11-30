@@ -129,8 +129,11 @@ def test_every_tab_renders_without_error(app):
     assert not at.exception
     assert [t.label for t in at.tabs] == TABS
     assert not at.error
+    labels = [m.label for m in at.metric]
+    assert len(labels) == len(set(labels)), "two cards share a label"
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Complaints"] == "100"
+    assert metrics["Fund access · Transfers and payments"] == "24.0 %"
     assert metrics["Reconciliation"] == "Balanced"
     assert any("do not measure customers" in i.value for i in at.info)  # disclaimer shown
     coverage = next(df.value for df in at.dataframe if "rule" in df.value.columns)

@@ -430,7 +430,7 @@ def fund_access_view(st: Any, q: Query) -> None:
     cols = st.columns(len(rows))
     for col, row in zip(cols, rows, strict=True):
         col.metric(
-            row["segment"],
+            f"Fund access · {row['segment']}",
             data.fmt_pct(row["share_pct"]) if row["share_pct"] is not None else row["shown"],
             help=f"{row['shown']} fund-access complaints out of {row['complaints']:,}.",
         )
