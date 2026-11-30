@@ -288,6 +288,9 @@ def _cli(argv: list[str] | None = None) -> int:
         help="print issue / sub-issue counts per segment (to pick fund-access labels) and exit",
     )
     parser.add_argument("--issue", help="with --list-sub-issues: only this issue label")
+    parser.add_argument(
+        "--top", type=int, default=40, help="with --list-sub-issues: rows per segment"
+    )
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--name", default="turn5_analysis_results")
     args = parser.parse_args(argv)
@@ -306,8 +309,11 @@ def _cli(argv: list[str] | None = None) -> int:
             filters["date_from"] = args.date_from
         if args.date_to:
             filters["date_to"] = args.date_to
+        printed: dict[str, int] = {}
         for r in queries.run(db, sub_issue_pipeline(filters, args.issue)):
-            print(f"{r['segment']}\t{r['complaints']}\t{r['issue']}\t{r['sub_issue']}")
+            printed[r["segment"]] = printed.get(r["segment"], 0) + 1
+            if printed[r["segment"]] <= args.top:
+                print(f"{r['segment']}\t{r['complaints']}\t{r['issue']}\t{r['sub_issue']}")
         return 0
     fund_access = (load_settings().get("analysis") or {}).get("fund_access") or {}
     result = collect(
