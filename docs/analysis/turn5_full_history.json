@@ -5,8 +5,8 @@
   ],
   "filters": {},
   "volume": {
-    "deposit_accounts": 501237,
-    "transfers_payments": 204780
+    "deposit_accounts": 501691,
+    "transfers_payments": 204954
   },
   "volume_by_year": {
     "2012": {
@@ -65,16 +65,16 @@
       "transfers_payments": 84619
     },
     "2026": {
-      "deposit_accounts": 81070,
-      "transfers_payments": 34776
+      "deposit_accounts": 81524,
+      "transfers_payments": 34950
     }
   },
   "timely_overall": {
     "a": {
-      "complaints": 501237,
-      "timely_yes": 495128,
-      "timely_no": 6109,
-      "valid": 501237,
+      "complaints": 501691,
+      "timely_yes": 495574,
+      "timely_no": 6117,
+      "valid": 501691,
       "missing_or_invalid": 0,
       "timely_pct": 98.78,
       "ci95_pct": [
@@ -83,10 +83,10 @@
       ]
     },
     "b": {
-      "complaints": 204780,
-      "timely_yes": 201288,
-      "timely_no": 3492,
-      "valid": 204780,
+      "complaints": 204954,
+      "timely_yes": 201454,
+      "timely_no": 3500,
+      "valid": 204954,
       "missing_or_invalid": 0,
       "timely_pct": 98.29,
       "ci95_pct": [
@@ -100,7 +100,7 @@
         0.42,
         0.55
       ],
-      "p_value": 1.0038106822325052e-57
+      "p_value": 3.496717106491645e-58
     }
   },
   "timely_by_year": [
@@ -586,44 +586,44 @@
     },
     {
       "a": {
-        "complaints": 81070,
-        "timely_yes": 80529,
-        "timely_no": 541,
-        "valid": 81070,
+        "complaints": 81524,
+        "timely_yes": 80975,
+        "timely_no": 549,
+        "valid": 81524,
         "missing_or_invalid": 0,
         "timely_pct": 99.33,
         "ci95_pct": [
           99.27,
-          99.39
+          99.38
         ]
       },
       "b": {
-        "complaints": 34776,
-        "timely_yes": 34059,
-        "timely_no": 717,
-        "valid": 34776,
+        "complaints": 34950,
+        "timely_yes": 34225,
+        "timely_no": 725,
+        "valid": 34950,
         "missing_or_invalid": 0,
-        "timely_pct": 97.94,
+        "timely_pct": 97.93,
         "ci95_pct": [
-          97.78,
-          98.08
+          97.77,
+          98.07
         ]
       },
       "gap": {
-        "gap_pp": 1.39,
+        "gap_pp": 1.4,
         "ci95_pp": [
-          1.23,
-          1.55
+          1.24,
+          1.56
         ],
-        "p_value": 8.18886118842662e-98
+        "p_value": 1.6035632025166952e-98
       },
       "year": "2026"
     }
   ],
   "routing_lag": {
     "deposit_accounts": {
-      "complaints": 501237,
-      "lag_valid": 500837,
+      "complaints": 501691,
+      "lag_valid": 501291,
       "lag_negative": 400,
       "lag_median_days": 0.0,
       "segment": "deposit_accounts",
@@ -632,8 +632,8 @@
       "lag_p90_days": 4.0
     },
     "transfers_payments": {
-      "complaints": 204780,
-      "lag_valid": 204700,
+      "complaints": 204954,
+      "lag_valid": 204874,
       "lag_negative": 80,
       "lag_median_days": 0.0,
       "segment": "transfers_payments",
@@ -646,17 +646,17 @@
     "deposit_accounts": [
       {
         "issue": "Managing an account",
-        "complaints": 242749,
-        "share_pct": 48.43
+        "complaints": 243013,
+        "share_pct": 48.44
       },
       {
         "issue": "Closing an account",
-        "complaints": 53515,
+        "complaints": 53579,
         "share_pct": 10.68
       },
       {
         "issue": "Problem with a lender or other company charging your account",
-        "complaints": 46854,
+        "complaints": 46919,
         "share_pct": 9.35
       },
       {
@@ -666,34 +666,34 @@
       },
       {
         "issue": "Opening an account",
-        "complaints": 37748,
+        "complaints": 37787,
         "share_pct": 7.53
       }
     ],
     "transfers_payments": [
       {
         "issue": "Other transaction problem",
-        "complaints": 72910,
-        "share_pct": 35.6
+        "complaints": 72938,
+        "share_pct": 35.59
       },
       {
         "issue": "Fraud or scam",
-        "complaints": 51148,
+        "complaints": 51192,
         "share_pct": 24.98
       },
       {
         "issue": "Unauthorized transactions or other transaction problem",
-        "complaints": 19702,
-        "share_pct": 9.62
+        "complaints": 19734,
+        "share_pct": 9.63
       },
       {
         "issue": "Money was not available when promised",
-        "complaints": 14427,
+        "complaints": 14443,
         "share_pct": 7.05
       },
       {
         "issue": "Managing, opening, or closing your mobile wallet account",
-        "complaints": 12943,
+        "complaints": 12955,
         "share_pct": 6.32
       }
     ]
@@ -701,26 +701,26 @@
   "issue_gaps": [
     {
       "issue": "Managing an account",
-      "deposit_accounts_complaints": 242749,
+      "deposit_accounts_complaints": 243013,
       "transfers_payments_complaints": 0,
-      "deposit_accounts_share_pct": 48.43,
+      "deposit_accounts_share_pct": 48.44,
       "transfers_payments_share_pct": 0.0,
-      "gap_pp": 48.43,
+      "gap_pp": 48.44,
       "reliable": true
     },
     {
       "issue": "Other transaction problem",
       "deposit_accounts_complaints": 0,
-      "transfers_payments_complaints": 72910,
+      "transfers_payments_complaints": 72938,
       "deposit_accounts_share_pct": 0.0,
-      "transfers_payments_share_pct": 35.6,
-      "gap_pp": -35.6,
+      "transfers_payments_share_pct": 35.59,
+      "gap_pp": -35.59,
       "reliable": true
     },
     {
       "issue": "Fraud or scam",
       "deposit_accounts_complaints": 0,
-      "transfers_payments_complaints": 51148,
+      "transfers_payments_complaints": 51192,
       "deposit_accounts_share_pct": 0.0,
       "transfers_payments_share_pct": 24.98,
       "gap_pp": -24.98,
@@ -728,7 +728,7 @@
     },
     {
       "issue": "Closing an account",
-      "deposit_accounts_complaints": 53515,
+      "deposit_accounts_complaints": 53579,
       "transfers_payments_complaints": 0,
       "deposit_accounts_share_pct": 10.68,
       "transfers_payments_share_pct": 0.0,
@@ -738,15 +738,15 @@
     {
       "issue": "Unauthorized transactions or other transaction problem",
       "deposit_accounts_complaints": 0,
-      "transfers_payments_complaints": 19702,
+      "transfers_payments_complaints": 19734,
       "deposit_accounts_share_pct": 0.0,
-      "transfers_payments_share_pct": 9.62,
-      "gap_pp": -9.62,
+      "transfers_payments_share_pct": 9.63,
+      "gap_pp": -9.63,
       "reliable": true
     },
     {
       "issue": "Problem with a lender or other company charging your account",
-      "deposit_accounts_complaints": 46854,
+      "deposit_accounts_complaints": 46919,
       "transfers_payments_complaints": 0,
       "deposit_accounts_share_pct": 9.35,
       "transfers_payments_share_pct": 0.0,
@@ -764,7 +764,7 @@
     },
     {
       "issue": "Opening an account",
-      "deposit_accounts_complaints": 37748,
+      "deposit_accounts_complaints": 37787,
       "transfers_payments_complaints": 0,
       "deposit_accounts_share_pct": 7.53,
       "transfers_payments_share_pct": 0.0,
@@ -774,7 +774,7 @@
     {
       "issue": "Money was not available when promised",
       "deposit_accounts_complaints": 0,
-      "transfers_payments_complaints": 14427,
+      "transfers_payments_complaints": 14443,
       "deposit_accounts_share_pct": 0.0,
       "transfers_payments_share_pct": 7.05,
       "gap_pp": -7.05,
@@ -783,7 +783,7 @@
     {
       "issue": "Managing, opening, or closing your mobile wallet account",
       "deposit_accounts_complaints": 0,
-      "transfers_payments_complaints": 12943,
+      "transfers_payments_complaints": 12955,
       "deposit_accounts_share_pct": 0.0,
       "transfers_payments_share_pct": 6.32,
       "gap_pp": -6.32,
@@ -795,17 +795,17 @@
   "state_gaps": [
     {
       "state": "Missing",
-      "deposit_accounts_complaints": 10461,
-      "transfers_payments_complaints": 10232,
+      "deposit_accounts_complaints": 10467,
+      "transfers_payments_complaints": 10233,
       "deposit_accounts_share_pct": 2.09,
-      "transfers_payments_share_pct": 5.0,
-      "gap_pp": -2.91,
+      "transfers_payments_share_pct": 4.99,
+      "gap_pp": -2.9,
       "reliable": true
     },
     {
       "state": "CA",
-      "deposit_accounts_complaints": 70926,
-      "transfers_payments_complaints": 24530,
+      "deposit_accounts_complaints": 71007,
+      "transfers_payments_complaints": 24555,
       "deposit_accounts_share_pct": 14.15,
       "transfers_payments_share_pct": 11.98,
       "gap_pp": 2.17,
@@ -813,8 +813,8 @@
     },
     {
       "state": "NY",
-      "deposit_accounts_complaints": 41261,
-      "transfers_payments_complaints": 13915,
+      "deposit_accounts_complaints": 41297,
+      "transfers_payments_complaints": 13930,
       "deposit_accounts_share_pct": 8.23,
       "transfers_payments_share_pct": 6.8,
       "gap_pp": 1.43,
@@ -822,8 +822,8 @@
     },
     {
       "state": "FL",
-      "deposit_accounts_complaints": 47256,
-      "transfers_payments_complaints": 16521,
+      "deposit_accounts_complaints": 47298,
+      "transfers_payments_complaints": 16541,
       "deposit_accounts_share_pct": 9.43,
       "transfers_payments_share_pct": 8.07,
       "gap_pp": 1.36,
@@ -831,8 +831,8 @@
     },
     {
       "state": "IL",
-      "deposit_accounts_complaints": 20622,
-      "transfers_payments_complaints": 10604,
+      "deposit_accounts_complaints": 20643,
+      "transfers_payments_complaints": 10607,
       "deposit_accounts_share_pct": 4.11,
       "transfers_payments_share_pct": 5.18,
       "gap_pp": -1.07,
@@ -840,8 +840,8 @@
     },
     {
       "state": "TX",
-      "deposit_accounts_complaints": 40457,
-      "transfers_payments_complaints": 18577,
+      "deposit_accounts_complaints": 40509,
+      "transfers_payments_complaints": 18589,
       "deposit_accounts_share_pct": 8.07,
       "transfers_payments_share_pct": 9.07,
       "gap_pp": -1.0,
@@ -849,8 +849,8 @@
     },
     {
       "state": "NJ",
-      "deposit_accounts_complaints": 18953,
-      "transfers_payments_complaints": 6124,
+      "deposit_accounts_complaints": 18959,
+      "transfers_payments_complaints": 6133,
       "deposit_accounts_share_pct": 3.78,
       "transfers_payments_share_pct": 2.99,
       "gap_pp": 0.79,
@@ -858,8 +858,8 @@
     },
     {
       "state": "PA",
-      "deposit_accounts_complaints": 19394,
-      "transfers_payments_complaints": 6566,
+      "deposit_accounts_complaints": 19400,
+      "transfers_payments_complaints": 6573,
       "deposit_accounts_share_pct": 3.87,
       "transfers_payments_share_pct": 3.21,
       "gap_pp": 0.66,
@@ -867,8 +867,8 @@
     },
     {
       "state": "MS",
-      "deposit_accounts_complaints": 2758,
-      "transfers_payments_complaints": 2082,
+      "deposit_accounts_complaints": 2762,
+      "transfers_payments_complaints": 2083,
       "deposit_accounts_share_pct": 0.55,
       "transfers_payments_share_pct": 1.02,
       "gap_pp": -0.47,
@@ -876,8 +876,8 @@
     },
     {
       "state": "MD",
-      "deposit_accounts_complaints": 13474,
-      "transfers_payments_complaints": 4561,
+      "deposit_accounts_complaints": 13481,
+      "transfers_payments_complaints": 4565,
       "deposit_accounts_share_pct": 2.69,
       "transfers_payments_share_pct": 2.23,
       "gap_pp": 0.46,
@@ -887,17 +887,17 @@
   "response_gaps": [
     {
       "company_response": "Closed with explanation",
-      "deposit_accounts_complaints": 384427,
-      "transfers_payments_complaints": 181951,
-      "deposit_accounts_share_pct": 76.7,
-      "transfers_payments_share_pct": 88.85,
+      "deposit_accounts_complaints": 384860,
+      "transfers_payments_complaints": 182115,
+      "deposit_accounts_share_pct": 76.71,
+      "transfers_payments_share_pct": 88.86,
       "gap_pp": -12.15,
       "reliable": true
     },
     {
       "company_response": "Closed with monetary relief",
-      "deposit_accounts_complaints": 79354,
-      "transfers_payments_complaints": 12834,
+      "deposit_accounts_complaints": 79428,
+      "transfers_payments_complaints": 12849,
       "deposit_accounts_share_pct": 15.83,
       "transfers_payments_share_pct": 6.27,
       "gap_pp": 9.56,
@@ -905,11 +905,11 @@
     },
     {
       "company_response": "Closed with non-monetary relief",
-      "deposit_accounts_complaints": 26840,
-      "transfers_payments_complaints": 8021,
-      "deposit_accounts_share_pct": 5.35,
+      "deposit_accounts_complaints": 26868,
+      "transfers_payments_complaints": 8034,
+      "deposit_accounts_share_pct": 5.36,
       "transfers_payments_share_pct": 3.92,
-      "gap_pp": 1.43,
+      "gap_pp": 1.44,
       "reliable": true
     },
     {
@@ -932,10 +932,10 @@
     },
     {
       "company_response": "In progress",
-      "deposit_accounts_complaints": 4680,
-      "transfers_payments_complaints": 1358,
-      "deposit_accounts_share_pct": 0.93,
-      "transfers_payments_share_pct": 0.66,
+      "deposit_accounts_complaints": 4595,
+      "transfers_payments_complaints": 1333,
+      "deposit_accounts_share_pct": 0.92,
+      "transfers_payments_share_pct": 0.65,
       "gap_pp": 0.27,
       "reliable": true
     },
@@ -950,8 +950,8 @@
     },
     {
       "company_response": "Untimely response",
-      "deposit_accounts_complaints": 341,
-      "transfers_payments_complaints": 554,
+      "deposit_accounts_complaints": 345,
+      "transfers_payments_complaints": 561,
       "deposit_accounts_share_pct": 0.07,
       "transfers_payments_share_pct": 0.27,
       "gap_pp": -0.2,
@@ -961,34 +961,34 @@
   "channel_gaps": [
     {
       "channel": "Web",
-      "deposit_accounts_complaints": 362335,
-      "transfers_payments_complaints": 191268,
-      "deposit_accounts_share_pct": 72.29,
-      "transfers_payments_share_pct": 93.4,
-      "gap_pp": -21.11,
+      "deposit_accounts_complaints": 362748,
+      "transfers_payments_complaints": 191439,
+      "deposit_accounts_share_pct": 72.31,
+      "transfers_payments_share_pct": 93.41,
+      "gap_pp": -21.1,
       "reliable": true
     },
     {
       "channel": "Referral",
-      "deposit_accounts_complaints": 86016,
-      "transfers_payments_complaints": 3160,
-      "deposit_accounts_share_pct": 17.16,
+      "deposit_accounts_complaints": 86045,
+      "transfers_payments_complaints": 3162,
+      "deposit_accounts_share_pct": 17.15,
       "transfers_payments_share_pct": 1.54,
-      "gap_pp": 15.62,
+      "gap_pp": 15.61,
       "reliable": true
     },
     {
       "channel": "Phone",
-      "deposit_accounts_complaints": 42502,
-      "transfers_payments_complaints": 9268,
-      "deposit_accounts_share_pct": 8.48,
-      "transfers_payments_share_pct": 4.53,
+      "deposit_accounts_complaints": 42515,
+      "transfers_payments_complaints": 9269,
+      "deposit_accounts_share_pct": 8.47,
+      "transfers_payments_share_pct": 4.52,
       "gap_pp": 3.95,
       "reliable": true
     },
     {
       "channel": "Postal mail",
-      "deposit_accounts_complaints": 8556,
+      "deposit_accounts_complaints": 8555,
       "transfers_payments_complaints": 952,
       "deposit_accounts_share_pct": 1.71,
       "transfers_payments_share_pct": 0.46,
