@@ -40,9 +40,13 @@ analysis:
   # sub-issues and carry it in the issue list, deposit accounts carry it in sub-issues. The label
   # text therefore differs between segments (limitation stated in docs/analysis.md).
   # Labels read from the real data with `python -m analytics.run_analysis --list-sub-issues`.
+  # "Deposits and withdrawals" (86,677 on the demo load) covers holds, deposits not credited and
+  # blocked withdrawals; "Deposits or withdrawals" is a variant spelling of the same sub-issue.
   fund_access:
     deposit_accounts:
       sub_issue:
+        - "Deposits and withdrawals"
+        - "Deposits or withdrawals"
         - "Problem accessing account"
         - "Funds not received from closed account"
         - "Funds not handled or disbursed as instructed"
