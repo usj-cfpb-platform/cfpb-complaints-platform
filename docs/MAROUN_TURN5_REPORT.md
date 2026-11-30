@@ -66,25 +66,29 @@ database: `python -m pytest tests/unit/test_analytics.py`.
 
 ## 6. Results on real data (30 Nov 2026, demo data)
 
-Numbers come from the demo load `load_20261124T173513Z_30feed` (raw 19,434,750 rows, 706,645 curated
-complaints, balanced; latest complaint 2026-11-23). The first run of 26 Nov used an earlier load
-(706,017); after the API batches were added the outputs were re-run (PR #31) and this report,
-`docs/analysis.md` and the dashboard now quote the same 706,645.
+Numbers come from the demo load `load_20261130T172240Z_3003aa` (raw 19,615,241 rows: the full CSV
+plus 16 scheduled API runs; 709,009 curated complaints, balanced; latest complaint 2026-11-30). The
+first run of 26 Nov used an earlier load (706,017); the outputs were re-run on the demo laptop after
+each data refresh (PR #31, 24 Nov load 706,645; 30 Nov refresh 709,009), so this report,
+`docs/analysis.md` and the dashboard quote the same numbers.
 Full tables, interpretation and the limitation next to each result are in `docs/analysis.md`;
 raw outputs in `docs/analysis/turn5_full_history.{md,json}` (all dates) and
 `docs/analysis/turn5_analysis_results.{md,json}` (from 2024-01-01).
 
 | Measure | Result |
 |---|---|
-| Volume, all years | deposits 501,691; transfers 204,954 (sum 706,645 = MongoDB total) |
-| Timely %, since 2024 | 99.32 % vs 98.43 %, gap 0.89 pp (95 % CI 0.82-0.96) |
-| Timely %, all years | 98.78 % vs 98.29 %, gap 0.49 pp (0.42-0.55); gap reverses in 2016-2017 |
-| Monetary relief, since 2024 | 12.42 % vs 4.67 % |
-| Routing lag since 2024 | mean 1.11 vs 1.15 days, median 0, P90 1 for both |
+| Volume, all years | deposits 503,207; transfers 205,802 (sum 709,009 = MongoDB total) |
+| Timely %, since 2024 | 99.33 % vs 98.41 %, gap 0.92 pp (95 % CI 0.84-0.99) |
+| Timely %, all years | 98.78 % vs 98.28 %, gap 0.51 pp (0.44-0.57); gap reverses in 2016-2017 |
+| Fund access, since 2024 | deposits 36.06 % (narrow definition 15.5 %) vs transfers 10.95 % |
+| Monetary relief, since 2024 | 12.4 % vs 4.67 % |
+| Routing lag since 2024 | mean 1.11 vs 1.16 days, median 0, P90 1 for both |
 | Transfers volume 2024 to 2025 | 16,751 to 84,619 (about 5x) vs deposits 52,821 to 84,195 (about 1.6x); cause not determined |
 
 Findings on the data itself: the two segments share no issue label, so issue shares cannot be
-compared directly (documented as the key limitation of Q2). No defect was found, so no new
+compared directly; fund access is therefore measured on one declared theme with each product's own
+labels (deposits from sub-issues, transfers from issues), with a sensitivity table in
+`docs/analysis.md` Q2. No defect was found, so no new
 defect-log entry.
 
 ## 7. Hand-off to Ali (dashboard, Turn 6)
