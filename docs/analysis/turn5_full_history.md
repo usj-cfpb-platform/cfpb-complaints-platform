@@ -55,7 +55,7 @@ Filters: none (all dates)
 
 | Segment | Complaints | Fund-access | Share % | Labels counted |
 |---|---:|---:|---:|---|
-| deposit_accounts | 501,691 | 64,261 | 12.81 | sub_issue: Problem accessing account, Funds not received from closed account, Funds not handled or disbursed as instructed |
+| deposit_accounts | 501,691 | 152,553 | 30.41 | sub_issue: Deposits and withdrawals, Deposits or withdrawals, Problem accessing account, Funds not received from closed account, Funds not handled or disbursed as instructed |
 | transfers_payments | 204,954 | 23,010 | 11.23 | issue: Money was not available when promised, Trouble accessing funds in your mobile or digital wallet |
 
 Limitation: the two segments use different CFPB issue lists, so the labels differ between segments. Both sides count the same theme (problems accessing funds), but not the same label text. A segment without a declared definition shows n/a, never 0 %.

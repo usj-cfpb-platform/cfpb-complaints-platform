@@ -794,14 +794,16 @@
     "deposit_accounts": {
       "definition": {
         "sub_issue": [
+          "Deposits and withdrawals",
+          "Deposits or withdrawals",
           "Problem accessing account",
           "Funds not received from closed account",
           "Funds not handled or disbursed as instructed"
         ]
       },
       "complaints": 501691,
-      "fund_access": 64261,
-      "share_pct": 12.81
+      "fund_access": 152553,
+      "share_pct": 30.41
     },
     "transfers_payments": {
       "definition": {
