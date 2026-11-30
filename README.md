@@ -9,21 +9,28 @@ validates it with Spark, serves it from MongoDB and presents it in a Streamlit d
 > Complaint counts reflect complaints submitted to and published by the CFPB. They do not
 > measure customers, market share, harm or service quality, and they are never a company ranking.
 
-## Team
+## Team and roles (brief section 9)
 
-| Member | Turns | Ownership |
-|---|---|---|
-| Mhamad Naser Dine (lead) | 1, 4 | Architecture and foundation; MongoDB serving layer and pipeline integration |
-| Maroun Mashaalany | 2, 5 | Historical and incremental acquisition, raw layer; analysis |
-| Ali Srour | 3, 6 | Spark processing and data quality; dashboard |
+| Member | Primary role (brief) | Also | Turns |
+|---|---|---|---|
+| Mhamad Naser Dine (team lead) | **Database lead**: MongoDB model, loading, indexes, queries | Architecture, repository and CI, pipeline integration | 1, 4 |
+| Maroun Mashaalany | **Data acquisition lead**: historical download, API collector, schedule, run metadata | Analytics lead (questions, measures, findings) | 2, 5 |
+| Ali Srour | **Data engineering lead**: raw and curated layers, Spark, deduplication, data quality | Visualisation and delivery lead (dashboard, operating guide) | 3, 6 |
 
-Domain: **to be assigned** (configured in `config/settings.yaml`, never hard-coded).
+Everyone reviewed the others' pull requests and can explain the whole pipeline. Individual
+evidence: `docs/contributions/<name>.md` and the turn reports in `docs/`.
+
+**Option 15 - Access to deposited and transferred funds.** *How do reported delays and problems
+accessing funds differ between deposit accounts and transfers?* Scope in `config/settings.yaml`
+(never hard-coded): `deposit_accounts` = Checking or savings account, Bank account or service;
+`transfers_payments` = Money transfer, virtual currency, or money service; Money transfers;
+Virtual currency.
 
 ## Architecture
 
 `CFPB CSV ZIP / CFPB API` → Python collector → **MinIO** raw zone → **Spark** (validate, clean,
 deduplicate) → curated Parquet → **MongoDB** (curated + aggregates) → **Streamlit**.
-Full diagram and justification: `docs/architecture.md` (in progress).
+Full diagram, design decisions (D-001 to D-023) and trade-offs: `docs/architecture.md`.
 
 ## Repository structure
 
@@ -38,7 +45,7 @@ tests/        unit, integration and end-to-end tests
 config/       non-secret configuration and examples
 docs/         architecture, runbook, data dictionary, contribution logs
 scripts/      operational helper scripts
-docker-compose.yml   local service orchestration (in progress)
+docker-compose.yml   local service orchestration (MinIO, MongoDB, Spark, collectors, dashboard)
 ```
 
 ## Quick start
@@ -184,7 +191,23 @@ AppTest) and `tests/integration/test_dashboard_mongo.py` (real MongoDB, CI). Rep
 | Analysis | Maroun | Done: findings in `docs/analysis.md`, report `docs/MAROUN_TURN5_REPORT.md` |
 | Dashboard | Ali | Done (Turn 6): seven views, report `docs/ALI_TURN6_REPORT.md` |
 
+## Where to find the evidence
+
+| Brief item | File |
+|---|---|
+| Architecture and decisions | `docs/architecture.md` |
+| Data dictionary, filter and category mappings | `docs/data_dictionary.md`, `config/settings.yaml` |
+| Raw layout, manifests, run metadata, MongoDB contract | `docs/data_contracts.md` |
+| Real artefacts (manifest, API run log, quality report, MongoDB reconciliation, curated sample) | `docs/evidence/artefacts/` |
+| Quality thresholds (tag `dq-thresholds-v1`) | `config/quality_rules.yaml` |
+| Real runs, replay and reconciliation | `docs/evidence/turn4_real_run.md`, `docs/evidence/turn3_api_dedup_run.md`, `docs/evidence/turn4_api_reload.md` |
+| Index before/after, CSV vs Parquet | `docs/evidence/index_benchmark.md`, `docs/evidence/csv_vs_parquet_benchmark.md` |
+| MongoDB schema and queries | `docs/mongodb.md` |
+| Analysis (5 questions, 2 for the demo) | `docs/analysis.md`, `docs/analysis/` |
+| Defects found and corrected | `docs/defect_log.md` |
+| Contribution logs | `docs/contributions/` |
+
 ## Data source
 
-CFPB Consumer Complaint Database (public). See `docs/` for the data dictionary,
-limitations and usage basis.
+CFPB Consumer Complaint Database (public, CC0): full CSV ZIP for the historical load and the
+public API for scheduled updates. Field meanings and limits: `docs/data_dictionary.md`.
