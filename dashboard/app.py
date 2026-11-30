@@ -58,6 +58,11 @@ def load_history(_db: Any) -> list[dict[str, Any]]:
 
 
 @st.cache_data(ttl=600, show_spinner=False)
+def load_quality_report(run_id: str | None) -> dict[str, Any]:
+    return data.quality_report(run_id)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
 def load_bounds(_db: Any) -> tuple[date | None, date | None]:
     return data.date_bounds(_db)
 
@@ -179,7 +184,7 @@ def main() -> None:
         with tabs[5]:
             views.routing_lag(st, q)
         with tabs[6]:
-            views.pipeline_health(st, load_latest_run(db), load_history(db))
+            views.pipeline_health(st, load_latest_run(db), load_history(db), load_quality_report)
     except data.DataUnavailable as exc:
         get_db.clear()
         st.error(str(exc))

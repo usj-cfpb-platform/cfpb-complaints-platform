@@ -235,3 +235,42 @@ def test_timely_by_year_groups_segment_and_year():
     pipeline = db["complaints"].pipelines[0]
     assert pipeline[0]["$match"] == {"segment": "deposit_accounts"}
     assert pipeline[1]["$group"]["_id"] == {"segment": "$segment", "year": "$year"}
+
+
+class FakeStore:
+    def __init__(self, reports):
+        self.reports = reports
+
+    def list_objects(self, prefix):
+        from types import SimpleNamespace
+
+        return [SimpleNamespace(key=k) for k in self.reports if k.startswith(prefix)]
+
+    def get_bytes(self, key):
+        import json
+
+        return json.dumps(self.reports[key]).encode()
+
+
+def test_quality_report_prefers_the_loaded_run_then_newest():
+    store = FakeStore(
+        {
+            "quality/run_id=spark_20261124T000000Z_aaaaaa/quality_report.json": {"run_id": "old"},
+            "quality/run_id=spark_20261129T000000Z_bbbbbb/quality_report.json": {"run_id": "new"},
+        }
+    )
+    assert data.quality_report("spark_20261124T000000Z_aaaaaa", store)["run_id"] == "old"
+    assert data.quality_report(None, store)["run_id"] == "new"
+    assert data.quality_report("spark_unknown", store)["run_id"] == "new"
+
+
+def test_quality_report_missing_or_unreachable_is_data_unavailable():
+    with pytest.raises(data.DataUnavailable):
+        data.quality_report(None, FakeStore({}))
+
+    class Broken:
+        def list_objects(self, prefix):
+            raise ConnectionError("minio down")
+
+    with pytest.raises(data.DataUnavailable):
+        data.quality_report(None, Broken())

@@ -855,13 +855,74 @@ def _signed(rows: int | None) -> str:
     return f"{rows:+,}" if rows < 0 else f"{rows:,}"
 
 
+# Source fields shown in the coverage table (derived/technical columns are always filled by Spark).
+COVERAGE_FIELDS = (
+    "complaint_id",
+    "date_received",
+    "date_sent_to_company",
+    "product",
+    "sub_product",
+    "issue",
+    "sub_issue",
+    "company",
+    "state",
+    "zip_code",
+    "submitted_via",
+    "company_response",
+    "company_public_response",
+    "timely",
+    "tags",
+    "consumer_consent_provided",
+    "consumer_disputed",
+)
+APPLICABILITY = {
+    "required": "Required",
+    "optional": "Optional",
+    "not_always_applicable": "Not applicable to every complaint",
+    "not_in_source": "No longer published by the CFPB",
+}
+
+
+def field_coverage(report: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    """Rows for the coverage table from ``completeness_by_field`` of the Spark quality report.
+
+    Fields that only exist for some products or issues (``not_applicable_fields`` in
+    ``config/quality_rules.yaml``) are reported as "not applicable", never as missing data.
+    """
+    by_field = (report or {}).get("completeness_by_field") or {}
+    rows = []
+    for name in COVERAGE_FIELDS:
+        info = by_field.get(name)
+        if not info:
+            continue
+        kind = info.get("applicability", "optional")
+        rate = float(info.get("missing_rate") or 0.0)
+        counted = kind in ("required", "optional")
+        rows.append(
+            {
+                "field": name,
+                "rule": APPLICABILITY.get(kind, kind),
+                "filled_pct": round(100 * (1 - rate), 2),
+                "missing": f"{int(info.get('missing') or 0):,}" if counted else "not applicable",
+                "missing_pct": round(100 * rate, 2) if counted else None,
+                "counted_as_missing": counted,
+            }
+        )
+    return rows
+
+
 def _status_badge(value: Any) -> str:
     text = str(value or "–").upper()
     color = {"PASS": theme.GOOD, "WARN": theme.GOLD, "FAIL": theme.ALERT}.get(text, theme.MUTED)
     return f'<span style="color:{color};font-weight:600">{text}</span>'
 
 
-def pipeline_health(st: Any, run: Mapping[str, Any] | None, history: list[dict]) -> None:
+def pipeline_health(
+    st: Any,
+    run: Mapping[str, Any] | None,
+    history: list[dict],
+    load_report: Callable[[str | None], dict[str, Any]] = lambda _run_id: {},
+) -> None:
     import pandas as pd
 
     st.subheader("Pipeline health", anchor=False)
@@ -919,6 +980,37 @@ def pipeline_health(st: Any, run: Mapping[str, Any] | None, history: list[dict])
             "Warnings (the run continues, but they are reported): "
             + ", ".join(f"<code>{w}</code>" for w in warned)
             + ". Thresholds: <code>config/quality_rules.yaml</code>.",
+        )
+
+    st.markdown("#### Field coverage")
+    try:
+        report = load_report(run.get("quality_run_id"))
+    except data.DataUnavailable as exc:
+        report = None
+        st.caption(str(exc))
+    coverage = field_coverage(report)
+    if coverage:
+        st.dataframe(
+            pd.DataFrame(coverage)[["field", "rule", "filled_pct", "missing", "missing_pct"]],
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "field": "Field",
+                "rule": "Rule",
+                "filled_pct": st.column_config.ProgressColumn(
+                    "Filled", format="%.1f %%", min_value=0, max_value=100
+                ),
+                "missing": "Missing (count)",
+                "missing_pct": st.column_config.NumberColumn("Missing %", format="%.2f"),
+            },
+        )
+        theme.note(
+            st,
+            "Missing % = curated complaints where the field is empty ÷ all curated complaints, "
+            f"from Spark run <code>{(report or {}).get('run_id', '–')}</code>. Sub-product, "
+            "sub-issue, tags and the company's public response exist only for some products or "
+            "issues, so an empty value there is <b>not applicable</b>, not missing data. Consent "
+            "and dispute fields are no longer published by the CFPB.",
         )
 
     fresh = run.get("freshness") or {}

@@ -174,3 +174,38 @@ def test_worst_status_per_dimension():
     assert views._worst(["PASS", "WARN"]) == "WARN"
     assert views._worst(["pass", "fail", "warn"]) == "FAIL"
     assert views._worst([]) == "PASS"
+
+
+REPORT = {
+    "run_id": "spark_x",
+    "completeness_by_field": {
+        "complaint_id": {"missing": 0, "missing_rate": 0.0, "applicability": "required"},
+        "issue": {"missing": 5, "missing_rate": 0.000007, "applicability": "required"},
+        "state": {"missing": 20700, "missing_rate": 0.029293, "applicability": "optional"},
+        "sub_issue": {
+            "missing": 291415,
+            "missing_rate": 0.412392,
+            "applicability": "not_always_applicable",
+        },
+        "consumer_disputed": {"missing": 10, "missing_rate": 1.0, "applicability": "not_in_source"},
+        "segment": {"missing": 0, "missing_rate": 0.0, "applicability": "optional"},
+    },
+}
+
+
+def test_field_coverage_marks_not_applicable_fields_instead_of_missing():
+    rows = {r["field"]: r for r in views.field_coverage(REPORT)}
+    assert "segment" not in rows  # derived columns are not listed
+    assert rows["state"]["missing"] == "20,700" and rows["state"]["missing_pct"] == 2.93
+    assert rows["state"]["counted_as_missing"] is True
+    sub = rows["sub_issue"]
+    assert sub["missing"] == "not applicable" and sub["missing_pct"] is None
+    assert sub["rule"] == "Not applicable to every complaint"
+    assert sub["filled_pct"] == 58.76
+    assert rows["consumer_disputed"]["rule"] == "No longer published by the CFPB"
+    assert rows["consumer_disputed"]["counted_as_missing"] is False
+
+
+def test_field_coverage_without_report_is_empty():
+    assert views.field_coverage(None) == []
+    assert views.field_coverage({"run_id": "x"}) == []

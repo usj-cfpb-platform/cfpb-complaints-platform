@@ -19,6 +19,7 @@ from datetime import date, datetime
 from typing import Any
 
 from database import queries
+from database.documents import latest_report_key
 from database.schema import COMPLAINTS, PIPELINE_RUNS
 
 MIN_CELL = queries.MIN_CELL
@@ -288,6 +289,37 @@ def latest_run(db: Any) -> dict[str, Any] | None:
 def recent_runs(db: Any, limit: int = 5) -> list[dict[str, Any]]:
     """The last few ``pipeline_runs`` documents, newest first (history table)."""
     return _guard(lambda: list(db[PIPELINE_RUNS].find({}, sort=[("finished_at", -1)], limit=limit)))
+
+
+def quality_report(run_id: str | None = None, store: Any = None) -> dict[str, Any]:
+    """Spark quality report from MinIO: the run behind the current load, else the newest one.
+
+    ``store`` is any object with ``list_objects(prefix)`` and ``get_bytes(key)`` (the MinIO store
+    in the stack, a fake in tests).
+    """
+    import json
+
+    def read() -> dict[str, Any]:
+        backend = store
+        if backend is None:
+            from ingestion.storage import MinioStore
+
+            backend = MinioStore.from_env()
+        keys = [obj.key for obj in backend.list_objects("quality/")]
+        wanted = f"quality/run_id={run_id}/quality_report.json" if run_id else None
+        key = wanted if wanted in keys else latest_report_key(keys)
+        if key is None:
+            raise DataUnavailable("No Spark quality report found in MinIO (run processing.job).")
+        return json.loads(backend.get_bytes(key))
+
+    try:
+        return read()
+    except DataUnavailable:
+        raise
+    except Exception as exc:
+        raise DataUnavailable(
+            f"The quality report in MinIO could not be read. ({type(exc).__name__})"
+        ) from exc
 
 
 def date_bounds(db: Any) -> tuple[date | None, date | None]:

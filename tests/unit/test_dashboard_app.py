@@ -44,6 +44,15 @@ RUN = {
 }
 
 
+QUALITY_REPORT = {
+    "run_id": "spark_test",
+    "completeness_by_field": {
+        "state": {"missing": 3, "missing_rate": 0.03, "applicability": "optional"},
+        "sub_issue": {"missing": 40, "missing_rate": 0.4, "applicability": "not_always_applicable"},
+    },
+}
+
+
 def _rows(name: str, _filters: dict, **_kwargs) -> list[dict]:
     segs = data.SEGMENTS
     if name == "timely_rate":
@@ -106,6 +115,7 @@ def app():
         mock.patch.object(data, "fetch", side_effect=lambda _db, n, f, **k: _rows(n, f, **k)),
         mock.patch.object(data, "latest_run", return_value=RUN),
         mock.patch.object(data, "recent_runs", return_value=[RUN]),
+        mock.patch.object(data, "quality_report", return_value=QUALITY_REPORT),
     ):
         yield AppTest.from_file(APP, default_timeout=60)
 
@@ -119,6 +129,9 @@ def test_every_tab_renders_without_error(app):
     assert metrics["Complaints"] == "100"
     assert metrics["Reconciliation"] == "Balanced"
     assert any("do not measure customers" in i.value for i in at.info)  # disclaimer shown
+    coverage = next(df.value for df in at.dataframe if "rule" in df.value.columns)
+    assert list(coverage["field"]) == ["sub_issue", "state"]
+    assert coverage.set_index("field").loc["sub_issue", "missing"] == "not applicable"
 
 
 def test_empty_segment_selection_is_refused(app):
