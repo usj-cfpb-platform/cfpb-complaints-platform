@@ -38,6 +38,9 @@ FUND_ACCESS_ISSUES: tuple[str, ...] = (
     "Trouble accessing funds in your mobile or digital wallet",
 )
 
+# Fields a fund-access definition may use (config/settings.yaml -> analysis.fund_access).
+FUND_ACCESS_FIELDS = ("issue", "sub_issue", "sub_product")
+
 # Categorical filters offered in the sidebar: filter key -> MongoDB field.
 FILTER_FIELDS: dict[str, str] = {
     "product": "product",
@@ -265,11 +268,91 @@ def timely_by_year(filters: Mapping[str, Any] | None = None, min_cell: int = MIN
     ]
 
 
+def fund_access_definition(
+    settings: Mapping[str, Any] | None = None,
+) -> tuple[dict[str, dict[str, list[str]]], bool]:
+    """Fund-access theme per segment, read from ``analysis.fund_access`` in the settings.
+
+    The same block drives ``docs/analysis.md`` and the dashboard, so both count the same
+    complaints. Shape: ``{segment: {field: [exact CFPB labels]}}`` with field in
+    ``FUND_ACCESS_FIELDS``. Returns ``(definition, declared)``; when nothing is declared, only the
+    transfers issue labels from Turn 5 are used and ``declared`` is False.
+    """
+    if settings is None:
+        from common.config import load_settings
+
+        try:
+            settings = load_settings()
+        except Exception:
+            settings = {}
+    raw = ((settings.get("analysis") or {}).get("fund_access")) or {}
+    definition: dict[str, dict[str, list[str]]] = {}
+    for seg, fields in raw.items():
+        if seg not in SEGMENTS or not isinstance(fields, Mapping):
+            continue
+        clean = {
+            fld: [str(v) for v in values]
+            for fld, values in fields.items()
+            if fld in FUND_ACCESS_FIELDS and values
+        }
+        if clean:
+            definition[seg] = clean
+    if definition:
+        return definition, True
+    return {"transfers_payments": {"issue": list(FUND_ACCESS_ISSUES)}}, False
+
+
+def fund_access_compare(
+    filters: Mapping[str, Any] | None = None,
+    definition: Mapping[str, Mapping[str, Sequence[str]]] | None = None,
+    min_cell: int = MIN_CELL,
+) -> list:
+    """Per segment: all complaints, fund-access complaints (segment's own definition), share."""
+    branches = [
+        {
+            "$and": [
+                {"$eq": ["$segment", seg]},
+                {"$or": [{"$in": [f"${fld}", list(vals)]} for fld, vals in fields.items()]},
+            ]
+        }
+        for seg, fields in (definition or {}).items()
+        if fields
+    ]
+    hit = {"$or": branches} if branches else False
+    return [
+        {"$match": queries.build_match(filters)},
+        {
+            "$group": {
+                "_id": "$segment",
+                "complaints": {"$sum": 1},
+                "fund_access": {"$sum": {"$cond": [hit, 1, 0]}},
+            }
+        },
+        {
+            "$project": {
+                "_id": 0,
+                "segment": "$_id",
+                "complaints": 1,
+                "fund_access": 1,
+                "share_pct": {
+                    "$round": [
+                        {"$multiply": [100, {"$divide": ["$fund_access", "$complaints"]}]},
+                        2,
+                    ]
+                },
+                "below_min_cell": {"$lt": ["$fund_access", min_cell]},
+            }
+        },
+        {"$sort": {"segment": 1}},
+    ]
+
+
 # Queries the dashboard may run: the shared catalogue plus two dashboard-only queries.
 DASHBOARD_QUERIES = {
     **queries.CATALOGUE,
     "sub_issue_mix": sub_issue_mix,
     "timely_by_year": timely_by_year,
+    "fund_access_compare": fund_access_compare,
 }
 
 

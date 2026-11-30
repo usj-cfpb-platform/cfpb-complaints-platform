@@ -274,3 +274,44 @@ def test_quality_report_missing_or_unreachable_is_data_unavailable():
 
     with pytest.raises(data.DataUnavailable):
         data.quality_report(None, Broken())
+
+
+def test_fund_access_definition_from_settings_and_fallback():
+    settings = {
+        "analysis": {
+            "fund_access": {
+                "deposit_accounts": {"sub_issue": ["Funds not handled or disbursed as instructed"]},
+                "transfers_payments": {"issue": ["Money was not available when promised"]},
+                "unknown_segment": {"issue": ["x"]},
+                "deposit_typo": None,
+            }
+        }
+    }
+    definition, declared = data.fund_access_definition(settings)
+    assert declared is True
+    assert set(definition) == {"deposit_accounts", "transfers_payments"}
+    assert definition["deposit_accounts"] == {
+        "sub_issue": ["Funds not handled or disbursed as instructed"]
+    }
+    fallback, declared = data.fund_access_definition({})
+    assert declared is False
+    assert fallback == {"transfers_payments": {"issue": list(data.FUND_ACCESS_ISSUES)}}
+
+
+def test_fund_access_query_uses_each_segments_own_definition():
+    db = FakeDB()
+    definition = {
+        "deposit_accounts": {"sub_issue": ["A"]},
+        "transfers_payments": {"issue": ["B", "C"]},
+    }
+    data.fetch(db, "fund_access_compare", {"state": ["CA"]}, definition=definition)
+    pipeline = db["complaints"].pipelines[0]
+    assert pipeline[0]["$match"] == {"state": "CA"}
+    hit = pipeline[1]["$group"]["fund_access"]["$sum"]["$cond"][0]["$or"]
+    assert hit[0] == {
+        "$and": [
+            {"$eq": ["$segment", "deposit_accounts"]},
+            {"$or": [{"$in": ["$sub_issue", ["A"]]}]},
+        ]
+    }
+    assert hit[1]["$and"][1] == {"$or": [{"$in": ["$issue", ["B", "C"]]}]}

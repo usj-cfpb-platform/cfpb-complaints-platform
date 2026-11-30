@@ -8,7 +8,7 @@ tested with canned rows.
 from __future__ import annotations
 
 import calendar
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date, datetime
 from typing import Any
 
@@ -327,7 +327,11 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
 # --------------------------------------------------------------------------- issues
 
 
-def issue_summary(rows: list[Mapping[str, Any]], top: int = TOP_ISSUES) -> dict[str, Any]:
+def issue_summary(
+    rows: list[Mapping[str, Any]],
+    top: int = TOP_ISSUES,
+    highlight: Sequence[str] = data.FUND_ACCESS_ISSUES,
+) -> dict[str, Any]:
     """Per segment: the top issues (small cells masked), the rest folded, fund-access share."""
     out: dict[str, Any] = {}
     for seg, items in data.by_segment(rows).items():
@@ -335,12 +339,10 @@ def issue_summary(rows: list[Mapping[str, Any]], top: int = TOP_ISSUES) -> dict[
             continue
         items = sorted(items, key=lambda r: r.get("complaints") or 0, reverse=True)
         total = sum(r.get("complaints") or 0 for r in items)
-        fund = sum(
-            r.get("complaints") or 0 for r in items if r.get("issue") in data.FUND_ACCESS_ISSUES
-        )
+        fund = sum(r.get("complaints") or 0 for r in items if r.get("issue") in highlight)
         shown = data.mask_small_cells(items[:top])
         for row in shown:
-            row["fund_access"] = row.get("issue") in data.FUND_ACCESS_ISSUES
+            row["fund_access"] = row.get("issue") in highlight
         out[seg] = {
             "total": total,
             "issues": len(items),
@@ -348,11 +350,100 @@ def issue_summary(rows: list[Mapping[str, Any]], top: int = TOP_ISSUES) -> dict[
             "rest": total - sum(r.get("complaints") or 0 for r in items[:top]),
             "fund_access_complaints": fund,
             "fund_access_pct": round(100 * fund / total, 2) if total else None,
-            "fund_access_labels_present": any(
-                r.get("issue") in data.FUND_ACCESS_ISSUES for r in items
-            ),
+            "fund_access_labels_present": any(r.get("issue") in highlight for r in items),
         }
     return out
+
+
+def describe_definition(fields: Mapping[str, Any]) -> str:
+    names = {"issue": "issue", "sub_issue": "sub-issue", "sub_product": "sub-product"}
+    return "; ".join(
+        f"{names.get(fld, fld)} in “" + "”, “".join(vals) + "”" for fld, vals in fields.items()
+    )
+
+
+def fund_access_rows(
+    rows: list[Mapping[str, Any]], definition: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """Display rows: count and share within segment, or why there is no figure."""
+    by_seg = {r.get("segment"): r for r in rows}
+    out = []
+    for seg in data.SEGMENTS:
+        row = by_seg.get(seg) or {}
+        count = row.get("fund_access")
+        if seg not in definition:
+            shown, share = "definition pending", None
+        elif not row:
+            shown, share = "–", None
+        else:
+            small = 0 < (count or 0) < data.MIN_CELL
+            shown = data.fmt_count(count, small)
+            share = None if small else row.get("share_pct")
+        out.append(
+            {
+                "segment": data.segment_label(seg),
+                "complaints": row.get("complaints", 0),
+                "shown": shown,
+                "share_pct": share,
+            }
+        )
+    return out
+
+
+def fund_access_view(st: Any, q: Query) -> None:
+    import altair as alt
+    import pandas as pd
+
+    definition, declared = data.fund_access_definition()
+    rows = fund_access_rows(q("fund_access_compare", definition=definition), definition)
+    st.markdown("#### Fund-access problems: deposits vs transfers")
+    cols = st.columns(len(rows))
+    for col, row in zip(cols, rows, strict=True):
+        col.metric(
+            row["segment"],
+            data.fmt_pct(row["share_pct"]) if row["share_pct"] is not None else row["shown"],
+            help=f"{row['shown']} fund-access complaints out of {row['complaints']:,}.",
+        )
+    frame = pd.DataFrame([r for r in rows if r["share_pct"] is not None])
+    if len(frame) > 1:
+        bars = (
+            alt.Chart(frame)
+            .mark_bar(cornerRadiusEnd=2)
+            .encode(
+                y=alt.Y("segment:N", title=None),
+                x=alt.X("share_pct:Q", title="Fund-access complaints, share of the segment (%)"),
+                color=alt.Color("segment:N", scale=theme.segment_scale(alt), legend=None),
+                tooltip=[
+                    alt.Tooltip("segment:N", title="Segment"),
+                    alt.Tooltip("shown:N", title="Fund-access complaints"),
+                    alt.Tooltip("complaints:Q", title="All complaints", format=","),
+                    alt.Tooltip("share_pct:Q", title="Share %", format=".2f"),
+                ],
+            )
+        )
+        labels = bars.mark_text(align="left", dx=4, font=theme.SERIF, color=theme.IVORY).encode(
+            text=alt.Text("share_pct:Q", format=".1f"), color=alt.value(theme.IVORY)
+        )
+        st.altair_chart(
+            theme.style_chart(bars + labels, height=120), use_container_width=True, theme=None
+        )
+    source = (
+        "config/settings.yaml → analysis.fund_access, same as docs/analysis.md"
+        if declared
+        else "Turn 5 transfer labels; deposit definition pending"
+    )
+    definitions = " · ".join(
+        f"<b>{data.segment_label(seg)}</b>: {describe_definition(fields)}"
+        for seg, fields in definition.items()
+    )
+    theme.note(
+        st,
+        "Share = fund-access complaints ÷ all complaints of the segment, selected filters. "
+        f"Definition ({source}): "
+        f"{definitions}. The two products use <b>different CFPB issue lists</b>: transfers have "
+        "explicit fund-access issues, deposits need sub-issues, so compare the shares as "
+        "indications, not as an exact ranking.",
+    )
 
 
 def issues(st: Any, q: Query) -> None:
@@ -361,34 +452,19 @@ def issues(st: Any, q: Query) -> None:
 
     st.subheader("What people complain about", anchor=False)
     rows = q("issue_mix")
-    summary = issue_summary(rows)
+    definition, _declared = data.fund_access_definition()
+    highlight = [v for fields in definition.values() for v in fields.get("issue", [])]
+    summary = issue_summary(rows, highlight=highlight)
     if not any(s["total"] for s in summary.values()):
         st.warning("No complaints match this selection.")
         return
 
-    cols = st.columns(len(data.SEGMENTS))
-    for col, seg in zip(cols, data.SEGMENTS, strict=True):
-        info = summary.get(seg) or {}
-        if not info.get("total"):
-            col.metric(f"Fund-access share · {data.segment_label(seg)}", "–")
-        elif info["fund_access_labels_present"]:
-            col.metric(
-                f"Fund-access share · {data.segment_label(seg)}",
-                data.fmt_pct(info["fund_access_pct"]),
-                help="Complaints labelled “Money was not available when promised” or "
-                "“Trouble accessing funds in your mobile or digital wallet”, "
-                "as a share of the segment.",
-            )
-        else:
-            col.metric(f"Fund-access share · {data.segment_label(seg)}", "No label")
-    theme.note(
-        st,
-        "Fund-access problems are highlighted in coral. Only the transfers product has issue "
-        "labels for them; on deposit accounts such problems sit inside broader labels such as "
-        "“Managing an account” (sub-issues not analysed), so the two segments cannot be ranked "
-        "on fund access. The two products also use different CFPB issue lists.",
-    )
+    fund_access_view(st, q)
 
+    st.caption(
+        "Bars: share of the segment's complaints per issue (selected filters). Coral = an issue "
+        "label in the fund-access definition above."
+    )
     top_share = max(
         (r.get("share_pct") or 0 for s in summary.values() for r in s.get("top", [])), default=0
     )

@@ -249,3 +249,26 @@ def test_yearly_table_labels_partial_years_and_empty_selection():
     assert table[1]["Deposit accounts · change"] == "–"
     assert table[0]["Transfers and payments"] == "0"
     assert views.yearly_rows([], None, None) == []
+
+
+def test_fund_access_rows_pending_small_and_normal():
+    rows = [
+        {
+            "segment": "transfers_payments",
+            "complaints": 1000,
+            "fund_access": 109,
+            "share_pct": 10.9,
+        },
+        {"segment": "deposit_accounts", "complaints": 2000, "fund_access": 4, "share_pct": 0.2},
+    ]
+    only_transfers = {"transfers_payments": {"issue": ["x"]}}
+    out = {r["segment"]: r for r in views.fund_access_rows(rows, only_transfers)}
+    assert out["Deposit accounts"]["shown"] == "definition pending"
+    assert out["Deposit accounts"]["share_pct"] is None
+    assert out["Transfers and payments"]["share_pct"] == 10.9
+    both = {**only_transfers, "deposit_accounts": {"sub_issue": ["y"]}}
+    out = {r["segment"]: r for r in views.fund_access_rows(rows, both)}
+    assert (
+        out["Deposit accounts"]["shown"] == "<10" and out["Deposit accounts"]["share_pct"] is None
+    )
+    assert views.fund_access_rows([], both)[0]["shown"] == "–"  # empty selection

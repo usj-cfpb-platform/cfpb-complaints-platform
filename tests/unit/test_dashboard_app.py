@@ -72,6 +72,10 @@ def _rows(name: str, _filters: dict, **_kwargs) -> list[dict]:
             for s in segs
             for y in (2024, 2025, 2026)
         ]
+    if name == "fund_access_compare":
+        return [
+            {"segment": s, "complaints": 50, "fund_access": 12, "share_pct": 24.0} for s in segs
+        ]
     if name == "routing_lag_summary":
         return [
             {
