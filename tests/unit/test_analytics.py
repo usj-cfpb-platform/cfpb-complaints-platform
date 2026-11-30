@@ -5,7 +5,7 @@ import math
 import pytest
 
 from analytics import measures as m
-from analytics.run_analysis import collect, render_markdown
+from analytics.run_analysis import collect, fund_access_shares, render_markdown
 
 A, B = "deposit_accounts", "transfers_payments"
 
@@ -74,6 +74,9 @@ def _fake_run(pipeline):
             {"segment": A, "complaints": 100, "timely_yes": 95, "timely_no": 5},
             {"segment": B, "complaints": 40, "timely_yes": 30, "timely_no": 10},
         ]
+    if "fund_access" in stages:
+        total = 100 if A in stages else 40
+        return [{"complaints": total, "fund_access": 10 if A in stages else 8}]
     if "routing_lag_status" in stages:
         return [
             {"segment": A, "lag_valid": 90, "lag_median_days": 1},
@@ -102,13 +105,47 @@ def _fake_run(pipeline):
 
 
 def test_collect_and_render_without_database():
-    result = collect(_fake_run, A, B, "2023-01-01", "2024-12-31", ["i"])
+    result = collect(
+        _fake_run,
+        A,
+        B,
+        "2023-01-01",
+        "2024-12-31",
+        {A: {"sub_issue": ["s1"]}, B: {"issue": ["i"], "sub_issue": ["s2"]}},
+    )
     assert result["volume"] == {A: 100, B: 40}
     assert [y["year"] for y in result["timely_by_year"]] == ["2023", "2024"]
     assert result["timely_overall"]["gap"]["gap_pp"] == 20.0
     assert result["volume_by_year"] == {"2023": {A: 100}, "2024": {B: 40}}
-    assert result["fund_access_share_pct"] == {A: 100.0, B: 100.0}
+    fa = result["fund_access"]
+    assert fa[A]["share_pct"] == 10.0 and fa[A]["complaints"] == 100
+    assert fa[B]["definition"] == {"issue": ["i"], "sub_issue": ["s2"]}
     assert result["filters"] == {"date_from": "2023-01-01", "date_to": "2024-12-31"}
     md = render_markdown(result, {"latest_date_received": "2026-11-20"})
     assert "Timely company response" in md and "routing" in md.lower()
     assert "| 2023 |" in md and "| 2024 |" in md
+
+
+def test_fund_access_undeclared_segment_is_none_not_zero():
+    out = fund_access_shares(lambda p: [], {}, {}, (A, B))
+    assert out[A]["share_pct"] is None and out[A]["definition"] is None
+
+
+def test_fund_access_pipeline_uses_or_over_declared_fields_and_filters():
+    from analytics.run_analysis import fund_access_pipeline
+
+    pipe = fund_access_pipeline(
+        {"date_from": "2024-01-01"}, A, {"issue": ["x"], "sub_issue": ["y", "z"]}
+    )
+    assert pipe[0]["$match"]["segment"] == A and "date_received" in pipe[0]["$match"]
+    hit = pipe[1]["$group"]["fund_access"]["$sum"]["$cond"][0]
+    assert hit == {"$or": [{"$in": ["$issue", ["x"]]}, {"$in": ["$sub_issue", ["y", "z"]]}]}
+
+
+def test_sub_issue_pipeline_optional_issue_filter():
+    from analytics.run_analysis import sub_issue_pipeline
+
+    assert sub_issue_pipeline({"segment": [A]}, "Managing an account")[0]["$match"]["issue"] == (
+        "Managing an account"
+    )
+    assert "issue" not in sub_issue_pipeline({"segment": [A]})[0]["$match"]

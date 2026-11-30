@@ -1,6 +1,6 @@
 # Turn 5 findings - option 15, access to deposited and transferred funds
 
-Author: Maroun Machaalany. Data: MongoDB load `load_20261126T170954Z_1a407d` (706,017 curated
+Author: Maroun Machaalany. Data: MongoDB load `load_20261124T173513Z_30feed` (706,645 curated
 complaints, balanced), latest complaint received 2026-11-23, so **2026 is a partial year**.
 All numbers come from `docs/analysis/turn5_full_history.md` (all dates) and
 `docs/analysis/turn5_analysis_results.md` (from 2024-01-01), produced by
@@ -31,13 +31,16 @@ customer base and on how easily people complain. Definitions are in the report, 
 | 2023 | 49,873 | 13,749 |
 | 2024 | 52,821 | 16,751 |
 | 2025 | 84,195 | 84,619 |
-| 2026 (partial, to 23 Nov) | 81,070 | 34,776 |
-| **Total** | **501,237** | **204,780** |
+| 2026 (partial, to 23 Nov) | 81,524 | 34,950 |
+| **Total** | **501,691** | **204,954** |
 
 * Deposit accounts rise in almost every year; transfers start in 2013 and stay below deposits until
   2025, when both are about 84,000 (transfers 16,751 in 2024, 84,619 in 2025).
-* The 2025 jump is not explained by this analysis. Which companies or issues drive it was not
-  examined; `top_companies` would be the next step.
+* Transfers/payments complaints rose about 5 times from 2024 to 2025 (16,751 to 84,619) while
+  deposits rose about 1.6 times (52,821 to 84,195). **Caveat:** this analysis cannot say whether this
+  is a real rise in problems, a CFPB product or label change, or the effect of a few companies. No
+  explanation is claimed; a breakdown by product, company and month for 2024 versus 2025 would be
+  needed to tell.
 * Limitations: CFPB renamed its products in April 2017 and the two segments group old and new labels,
   so 2016-2018 comparisons are not like for like. The serving layer has no 2011 rows. Counts are
   complaints, not incidents.
@@ -48,11 +51,11 @@ Since 2024-01-01 (share within segment):
 
 | deposit_accounts | % | transfers_payments | % |
 |---|---:|---|---:|
-| Managing an account | 56.2 | Other transaction problem | 45.76 |
-| Closing an account | 12.98 | Fraud or scam | 20.29 |
-| Problem with a lender or other company charging your account | 12.62 | Unauthorized transactions or other transaction problem | 10.21 |
-| Problem caused by your funds being low | 9.12 | Trouble accessing funds in your mobile or digital wallet | 5.96 |
-| Opening an account | 8.36 | Money was not available when promised | 4.9 |
+| Managing an account | 56.2 | Other transaction problem | 45.73 |
+| Closing an account | 12.98 | Fraud or scam | 20.3 |
+| Problem with a lender or other company charging your account | 12.63 | Unauthorized transactions or other transaction problem | 10.22 |
+| Problem caused by your funds being low | 9.1 | Trouble accessing funds in your mobile or digital wallet | 5.96 |
+| Opening an account | 8.36 | Money was not available when promised | 4.91 |
 
 Fund-access issue labels chosen after reading the real labels (exact CFPB text, declared on the
 command line, not hard-coded): "Money was not available when promised" and "Trouble accessing funds
@@ -62,7 +65,7 @@ since 2024 (5.96 + 4.90). Over the full history "Money was not available when pr
 
 * **Important limitation: the two segments use different CFPB issue lists.** Not one top issue is
   shared. The issue-gap table (for example "Managing an account" 56.2 pp higher in deposits,
-  "Other transaction problem" 45.76 pp higher in transfers) therefore mostly reflects different
+  "Other transaction problem" 45.73 pp higher in transfers) therefore mostly reflects different
   label sets, not different customer problems.
 * For deposits the share of the two fund-access labels is 0 because those labels do not exist for
   that product, **not** because deposit customers have no access problems. Access problems on deposit
@@ -76,12 +79,12 @@ Timely % = Yes / (Yes + No); there were 0 missing or invalid values in both segm
 
 | Window | deposit_accounts | transfers_payments | Gap (pp), 95 % CI |
 |---|---:|---:|---|
-| Since 2024 | 99.32 % (99.29-99.36) | 98.43 % (98.37-98.50) | 0.89 (0.81-0.96) |
+| Since 2024 | 99.32 % (99.29-99.35) | 98.43 % (98.36-98.50) | 0.89 (0.82-0.96) |
 | All years | 98.78 % (98.75-98.81) | 98.29 % (98.24-98.35) | 0.49 (0.42-0.55) |
 
 By year (gap = deposits minus transfers): 2013 0.27, 2014 1.17, 2015 1.84, **2016 -1.63,
 2017 -1.16**, 2018 1.02, 2019 0.52, 2020 0.58, 2021 0.78, 2022 0.19, 2023 0.96, 2024 1.69,
-2025 0.49, 2026 1.39. Deposits' lowest values are 95.07 % (2016) and 96.66 % (2017). The 2012 transfers
+2025 0.49, 2026 1.4. Deposits' lowest values are 95.07 % (2016) and 96.66 % (2017). The 2012 transfers
 cell is empty (no transfers complaints that year).
 
 * Deposit accounts are on average slightly more often timely (about 0.5 to 0.9 points). The gap is
@@ -96,14 +99,14 @@ cell is empty (no transfers complaints that year).
 
 | Response (share within segment) | Since 2024 deposits | Since 2024 transfers | Gap (pp) |
 |---|---:|---:|---:|
-| Closed with explanation | 79.9 | 90.84 | -10.94 |
-| Closed with monetary relief | 12.41 | 4.66 | 7.75 |
-| Closed with non-monetary relief | 5.44 | 3.22 | 2.22 |
-| In progress | 2.15 | 1.0 | 1.15 |
-| Untimely response | 0.11 | 0.28 | -0.17 |
+| Closed with explanation | 79.93 | 90.84 | -10.91 |
+| Closed with monetary relief | 12.42 | 4.67 | 7.75 |
+| Closed with non-monetary relief | 5.44 | 3.23 | 2.21 |
+| In progress | 2.1 | 0.98 | 1.12 |
+| Untimely response | 0.11 | 0.29 | -0.18 |
 
-Over all years: monetary relief 15.83 % (deposits) vs 6.27 % (transfers); explanation only 76.7 %
-vs 88.85 %.
+Over all years: monetary relief 15.83 % (deposits) vs 6.27 % (transfers); explanation only 76.71 %
+vs 88.86 %.
 
 * Deposit complaints end with monetary relief more than twice as often as transfers/payments ones.
 * Limitations: the share closed with relief is an outcome category chosen by the company; it says
@@ -123,17 +126,17 @@ vs 88.85 %.
 
 * Since 2024 there is no practical difference. Over all years deposits have a longer tail
   (P90 4 days vs 1). Missing/invalid/negative intervals over all years: 400 for deposits
-  (500,837 valid of 501,237) and 80 for transfers (204,700 valid of 204,780).
+  (501,291 valid of 501,691) and 80 for transfers (204,874 valid of 204,954).
 * This is the time before CFPB forwards the complaint, not the time to get the money back.
 
-**Channel (since 2024).** Web 88.72 % (deposits) vs 96.91 % (transfers); Referral 5.89 % vs 0.69 %;
-Phone 4.63 % vs 2.13 %; Postal mail 0.76 % vs 0.27 %. Deposits arrive through more varied
-channels. Over all years Web is 72.29 % vs 93.4 % and Referral 17.16 % vs 1.54 %. Email (0.02 % of
+**Channel (since 2024).** Web 88.73 % (deposits) vs 96.91 % (transfers); Referral 5.89 % vs 0.69 %;
+Phone 4.63 % vs 2.12 %; Postal mail 0.76 % vs 0.27 %. Deposits arrive through more varied
+channels. Over all years Web is 72.31 % vs 93.41 % and Referral 17.15 % vs 1.54 %. Email (0.02 % of
 deposits, small cell) is not reliable.
 
 **State (since 2024).** The largest share gaps are small: CA 13.75 % vs 10.97 % (+2.78 pp),
-IL 3.98 % vs 6.06 % (-2.08 pp), FL 9.81 % vs 8.2 % (+1.61 pp). A missing state is 1.02 % of deposits
-and 2.45 % of transfers (full history 2.09 % vs 5.0 %). Shares are not adjusted for state population,
+IL 3.98 % vs 6.05 % (-2.07 pp), FL 9.8 % vs 8.21 % (+1.59 pp). A missing state is 1.02 % of deposits
+and 2.45 % of transfers (full history 2.09 % vs 4.99 %). Shares are not adjusted for state population,
 so they show where complaints come from, not where problems are more frequent.
 
 ## Summary for the defence
