@@ -1,13 +1,13 @@
 {
-  "run_id": "api_20261124T135136Z_6b7568",
+  "run_id": "api_20261130T135151Z_b72070",
   "trigger": "schedule",
   "scheduled_for": null,
-  "started_at": "2026-11-24T13:51:36Z",
-  "finished_at": "2026-11-24T13:55:56Z",
+  "started_at": "2026-11-30T13:51:51Z",
+  "finished_at": "2026-11-30T14:00:26Z",
   "endpoint": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/",
   "request_params": {
-    "date_received_min": "2026-10-10",
-    "date_received_max": "2026-11-25",
+    "date_received_min": "2026-10-16",
+    "date_received_max": "2026-12-01",
     "size": 100,
     "sort": "created_date_desc",
     "product": [
@@ -21,14 +21,14 @@
     "no_highlight": true
   },
   "window": {
-    "date_received_min": "2026-10-10",
-    "date_received_max": "2026-11-24",
+    "date_received_min": "2026-10-16",
+    "date_received_max": "2026-11-30",
     "lookback_days": 45
   },
   "pagination": {
     "page_size": 100,
     "pages_fetched": 144,
-    "last_search_after": "1791600095000_29594881",
+    "last_search_after": "1792128810000_30135392",
     "cursor_sources": {
       "break_points": 1,
       "hit_sort": 142
@@ -36,895 +36,895 @@
   },
   "http": {
     "final_status": 200,
-    "retry_count": 0
+    "retry_count": 4
   },
   "outcome": "success",
   "raw_objects": [
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0001.json",
-      "bytes": 58293,
-      "sha256": "17970be3ce3561b9b42af2aa9cea99f2bddb50342e7abf6538575132aaf2a7c6",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0001.json",
+      "bytes": 58355,
+      "sha256": "019544ce08cc551bb832f49bd0fc8d679de6b5428692719a54e07f34b92a6bd8",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0002.json",
-      "bytes": 58067,
-      "sha256": "392e4f9d8d266f3690ded53510bb66b515c721b7098a46d9daeb5cf805f9de39",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0002.json",
+      "bytes": 57811,
+      "sha256": "207a03d7d5a44ea687107eaafb5c90776a61b16ca4dd7d40d8a746d26ebb344d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0003.json",
-      "bytes": 58635,
-      "sha256": "edc02b585195da86c68b16f244ace86f6c9040deb4731c3be123060058ad9aee",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0004.json",
-      "bytes": 58703,
-      "sha256": "b1176ceddb357f300a877b46b22daa6476a04ca028ae8168764c641ebdaa158e",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0005.json",
-      "bytes": 59892,
-      "sha256": "b54b896740a7fd399f64ce09888eca3edbfee20d76f79bdd3fb3441ae5c1320c",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0006.json",
-      "bytes": 59674,
-      "sha256": "840ed9da957c2d1071587059a0d1f206799cd446cf9ad983a810ef8402947ae1",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0007.json",
-      "bytes": 59393,
-      "sha256": "9dda77ecf65f87e40e7790758e410416488648680bae2855dee21f9d36273cf5",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0008.json",
-      "bytes": 59507,
-      "sha256": "d252971438ffffe7db6c8f1e8baf5f12d37da72b5eedace4504415fa7b99bfab",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0009.json",
-      "bytes": 59291,
-      "sha256": "d5bbe9173fbe03fc7715e5d076a393e28fa99dad4edc5c1638238dbe367e3580",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0010.json",
-      "bytes": 59455,
-      "sha256": "2fb9787bd079e882f2b85fc74e17ea5f4659dba80d5607362ffbc1b8473bcf23",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0011.json",
-      "bytes": 59570,
-      "sha256": "9d1ae3ab210465c18b955f6e8a41d0da7324fe7e6feac8613c5493bd9b0450ca",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0012.json",
-      "bytes": 59713,
-      "sha256": "4237bdb8a2f8249c116b694a4eb637d9a63c1143fe063a94b84716ad064c7a9b",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0013.json",
-      "bytes": 60364,
-      "sha256": "7eec52113ae563f71e6a78d5c210cea119e20feb6a3ecc9f862edc70c7d04751",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0014.json",
-      "bytes": 59861,
-      "sha256": "7486913dca0c20b66dbb1dadaaa3ed7e112350c19c9f6ed86d41a8ed64f71671",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0015.json",
-      "bytes": 59741,
-      "sha256": "b0f3e84a164e0b808a85cacb8a28e2ede6d8bfc8d80389534ba8cc2a0aa9ff94",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0016.json",
-      "bytes": 59164,
-      "sha256": "eb88e9f0122b6cae5d75d60b4834f1e97f5f3e6f17e3a9f65c28c2c5c34d950b",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0017.json",
-      "bytes": 59297,
-      "sha256": "7ad9410f7da07d252f82684a2302cb35ee9e6372efe578e1e0c5d8905d81a0b7",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0018.json",
-      "bytes": 59676,
-      "sha256": "0ada55f293667b4e7a23e09a7d800cdc272613a329cd5254447ddf3fb1ef23b5",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0019.json",
-      "bytes": 59422,
-      "sha256": "74b1be12cd52da34b56816bdda2ce770d50948322d4f219c65a2312372e646df",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0020.json",
-      "bytes": 59348,
-      "sha256": "34fef28fbeceaf2e538e1c7b4137fbd1227dadcf70575dda3e1cf36b3d77db79",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0021.json",
-      "bytes": 59508,
-      "sha256": "5bbc7e5083897fb693c02c5b22fb4bb22a0cc9e0f04ac5506fcc95541c1b4cd2",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0022.json",
-      "bytes": 59296,
-      "sha256": "b814bdeae0e870126c19ee5e9845297ee170c4c119c95df71ef6d43553910ddd",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0023.json",
-      "bytes": 59678,
-      "sha256": "dc2f829cce77731f6b23e3675c1d847a759a428053c6bfc7dde508baac173022",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0024.json",
-      "bytes": 59493,
-      "sha256": "5096f615fd8833d9d283f98b69e6d0a22fc71e275f4435acf100a4320bc8f976",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0025.json",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0003.json",
       "bytes": 58697,
-      "sha256": "514cbb609168376fc565c76f412e6ffdb548b31423c1b3df1f7ff43ad8bd61db",
+      "sha256": "cad040a9bab371a97f950da0d6a2abfb3fe11f5168804439958b96fd76d99627",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0026.json",
-      "bytes": 59211,
-      "sha256": "7a909b0f76b92bc6676bf02f03fab1a6adaefeff9d702fb3b70d33c44c10face",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0004.json",
+      "bytes": 58799,
+      "sha256": "4af4336cff40a07de4cabdd0b956624cef35d1a54db93c0648abb5e95513520d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0027.json",
-      "bytes": 60556,
-      "sha256": "40276525eb9dc83353770ea8faec8bd8d373e2cee140005380e503b2a82c7f51",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0005.json",
+      "bytes": 58804,
+      "sha256": "8efaf4d1eb6e4a996f064cd6f882357317b1b2ee6c12a3f94aa3412b56be7941",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0028.json",
-      "bytes": 59400,
-      "sha256": "f662a408ca3fd2aba222a151e621759c5ea80070b65f4b4ea2fce0c406425807",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0006.json",
+      "bytes": 59534,
+      "sha256": "535b68e2a0044c5dcc7658dfa12cf38efc62ae1222267384f643d572d30d015a",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0029.json",
-      "bytes": 59584,
-      "sha256": "d7840c1f0d0788f94a4340137a5263803a16d8378a3258e70a603babc4b3de10",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0007.json",
+      "bytes": 59190,
+      "sha256": "906a29d12f13379e4ac820c51efe4085ef87e26c35fdee36c0b0a5b1458c5c1d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0030.json",
-      "bytes": 60405,
-      "sha256": "fc55e395f2fb8367a3873119192539ee8f4af258319b4b27a52be5d516a9d770",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0008.json",
+      "bytes": 59359,
+      "sha256": "3a35540ae33026d21eedfeee3729410b0aa8f1a577e887456d5b7be5197e6694",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0031.json",
-      "bytes": 59437,
-      "sha256": "172ca4152aa67df71c5d7985441e06404a47018a8ab0016b8b082372f8eceb10",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0009.json",
+      "bytes": 59635,
+      "sha256": "ca3e884b2fcfa1176963a175d7261a6e4aa5809e3af175280874e56afdc4319f",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0032.json",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0010.json",
       "bytes": 59626,
-      "sha256": "4ad787bbfc24b4ea33418e4f87aee1876820603db358c1fb9339b47ac0e3a25a",
+      "sha256": "1c761d04a79beba88969b150ad906f70900d25a9f5f817611874a1d5ecf01cd5",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0033.json",
-      "bytes": 59842,
-      "sha256": "a62d04f7e6329736188d361fc4a08daa30011afd700d621cc05c3257eab7a6be",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0011.json",
+      "bytes": 59469,
+      "sha256": "9fe91073103345a64d0ee1e150a9e234dc65de3789986a2ee036f6e51bdfe8c0",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0034.json",
-      "bytes": 58784,
-      "sha256": "e8a12cd4f2ccba0cb173338f53c6763812a18e109ded2988562bee32c7fe245a",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0012.json",
+      "bytes": 59708,
+      "sha256": "9e192654e16a67ee12e7696bc73450685b5c0c61d7a35f0350630ef5b6c32f16",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0035.json",
-      "bytes": 59543,
-      "sha256": "9860d5d968859a38c17f10ed4082ff2a8d830f608f8cd79486a686f56b68ab9d",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0013.json",
+      "bytes": 59309,
+      "sha256": "f5a8ff92d043d6e21b6c9e7a56f7a9c85b8199204247e4aa6f1c52e5b748e12d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0036.json",
-      "bytes": 58824,
-      "sha256": "2296e4de8ce7205ab780a53029b61aeabfb99615f64d19b6f9ea834abba7a8e5",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0014.json",
+      "bytes": 59666,
+      "sha256": "59e982a36344521c5912efb6a95f3a9f35e4dafe87c93858005d8b3945d1f4fe",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0037.json",
-      "bytes": 59476,
-      "sha256": "3f956ea9025be79f1b2af19acdfa18879ddb04f8fc771cd2816ef1c27ef06c05",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0015.json",
+      "bytes": 58831,
+      "sha256": "9fd83a3a8007f102bcbf7d21b8bd272b487ae9c671db8b09afddce52928d73b6",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0038.json",
-      "bytes": 60277,
-      "sha256": "89a01b2b5eb06a22cbbfec805e64cc01a743b5c7d48ebd928a1d34aab1fbdf59",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0016.json",
+      "bytes": 59055,
+      "sha256": "639e8fab6ca4fc51e34003149b866ab85bdc5bac01f40e5b1854f1cfefb934bc",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0039.json",
-      "bytes": 60096,
-      "sha256": "0527ef94fd56f092e01c347862d02fd55c01695f3e5bf93b4894bf4a4cc8c774",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0017.json",
+      "bytes": 59503,
+      "sha256": "fd2b88a91b666c68d739d76c5cef0fcad5957575541d80ebdf89c910d949bc3a",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0040.json",
-      "bytes": 59956,
-      "sha256": "9afb8f504e435bb8e77f77e6f9f50c53a71a2d764b167a288d066aa55a5d7657",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0018.json",
+      "bytes": 59426,
+      "sha256": "1a56c7ba44128c82ed1b4317fb526cb7b7fc9ed3cd1fc691f2ddbdf0dec7b680",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0041.json",
-      "bytes": 60352,
-      "sha256": "c7614699869cc814a247ac686ae85cec81373fd806c3a16864d133f25fa46881",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0019.json",
+      "bytes": 58790,
+      "sha256": "790440415ac355ebe1001f73c4a74f0e61292d2756ff58010bd94c8a4bc14572",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0042.json",
-      "bytes": 59251,
-      "sha256": "1fba7989723594bf7c6b13dfe5390966d7f3e87aee796e2477f64e11ccdbe78a",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0020.json",
+      "bytes": 59005,
+      "sha256": "c5df27b68e4a1e80a8c0a248c71f3128decc3bd08e0decbfdb829089893094ed",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0043.json",
-      "bytes": 59638,
-      "sha256": "e5dfd6dc910c41cb84a9382da78d70d4c6badcf2d273459533a26d8f37bdee25",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0021.json",
+      "bytes": 59007,
+      "sha256": "0daa56a642254144cab4cc9ce8084e327102fd460374d55112cbc79927444418",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0044.json",
-      "bytes": 60438,
-      "sha256": "5be0f3b825407394d0b30dc32b42da46ecb70648f7fa10ffa7e4c530a9be6e5f",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0022.json",
+      "bytes": 59332,
+      "sha256": "a33e5524b3a73edf47261ee9051db0c6195269e84580d9d7bafb50fcf22f564d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0045.json",
-      "bytes": 59413,
-      "sha256": "6dbd891e9bd62527b30d955e8490120c0b4c8eff7ca720300ba5da1113543aed",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0023.json",
+      "bytes": 59342,
+      "sha256": "bc8866277289146c6af66b576a80282a781a5c974c2607a865839092b9c8d710",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0046.json",
-      "bytes": 59693,
-      "sha256": "4b7bb6a6dafcc1e7cc2f81fc9b3d975cc16ecbfecb4eb3e1f0aead1f04f4075b",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0024.json",
+      "bytes": 59411,
+      "sha256": "0954136dca896aea10d21360520a3648861619f21a6eb5f9c848d9592f5f744d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0047.json",
-      "bytes": 59982,
-      "sha256": "cfaf1f05a0641082f0d13a4a37e55c42494d46e26996319690639191aac02ba0",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0025.json",
+      "bytes": 59408,
+      "sha256": "32bb10df66188f43f23d6363b19b1f0053c3f5ad54085113249b3f5ddcce1d23",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0048.json",
-      "bytes": 60185,
-      "sha256": "a8e5e01eef8796381b52c6fcbe6f0e67e24ff21f4fbecb443be1b58d84401f65",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0026.json",
+      "bytes": 58981,
+      "sha256": "451901b793d202fe5119f663c6538281aeeb37bdd7d7537b3d4a3949c7c4c71c",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0049.json",
-      "bytes": 60155,
-      "sha256": "e2686d035654f1eee89fc118a5c978f7620c3681d4b65ab2268dbd5dcf5af4a5",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0027.json",
+      "bytes": 59471,
+      "sha256": "77142f802cc03be894c7322de43c85c577f14d6acf2aa06636303f2aee8e87d0",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0050.json",
-      "bytes": 59385,
-      "sha256": "08a9c3e47ce29ad68c2efa790389f475567536f44887f8252d5183a2637c3b0f",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0028.json",
+      "bytes": 59795,
+      "sha256": "71e7961b94eb7da6cb61a628b0812ca2d9244279a78383fc3aeb88a8b92b0cca",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0051.json",
-      "bytes": 60023,
-      "sha256": "557db89559ddb2cc08bcee6fd445f0026515796a6577c276dde098de7b6f5ffe",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0029.json",
+      "bytes": 58831,
+      "sha256": "3e75ed161ad9181fd20df6bdbfbda72a033cabd54a877377f23f476a7a7fa73a",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0052.json",
-      "bytes": 60002,
-      "sha256": "3c4e43e353425b6ee3737c8cae2fc2e1365c0d4a0e679f7e41fd198c77cd422d",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0030.json",
+      "bytes": 59275,
+      "sha256": "9ba86408374642199c4eac2a62df438245f3ac5a5619ab993fbcb7e87aead01f",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0053.json",
-      "bytes": 59450,
-      "sha256": "8490ac5e1f672f8e36f53a1dc0a405b5a5144e723241a1830663c9ba97b841ec",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0054.json",
-      "bytes": 59885,
-      "sha256": "e0486b1df757c49728e660b2e2d888b07bf1c5bd52edfc77a4d17caf825e5b3d",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0055.json",
-      "bytes": 60002,
-      "sha256": "a6b59f9bc8d79630752171511d876028fe56fa692c4061417a2c26fdebc3bb75",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0056.json",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0031.json",
       "bytes": 60359,
-      "sha256": "2b8e4c197a8d82196d94e892830cbae41c224aa4a89a8e7ca89fef42487ba09b",
+      "sha256": "f0e1d9a5c9ab6c6c68ac4c3586eb07d614fc66dc27dd93eb718b6cf0ffc53d5b",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0057.json",
-      "bytes": 59780,
-      "sha256": "aebdaed5b121c185cecd23227926a448b9b4dfd136a12ca96132dfe9c5b8325c",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0032.json",
+      "bytes": 59790,
+      "sha256": "a90ad7f9a8118be201e8cf980a58284036a2b938d1afa4d62fdc21d641901b5b",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0058.json",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0033.json",
+      "bytes": 59634,
+      "sha256": "6a5b475faca059095eb2678c4a3810d4b3d875d501e4de240b0bad841812dee1",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0034.json",
+      "bytes": 59312,
+      "sha256": "88868aa074d88eb0a80f7fda1b76eb9cf810f5753476988fa54bad4c7ddeacbf",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0035.json",
+      "bytes": 59909,
+      "sha256": "a5c72bf19e47f5975871dad7d9c1f5c7b10734eb39c85dcc4d582094aaca7303",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0036.json",
+      "bytes": 59784,
+      "sha256": "c650ab4071ecb8c957b063d93229bb21eb52cef9f6f6b521dd269530252dd1ed",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0037.json",
+      "bytes": 59493,
+      "sha256": "56fb9e165f047f3e52316893130ed06468041c2c5fb5bd08d8d91cae0ec73517",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0038.json",
+      "bytes": 59518,
+      "sha256": "fb882b5f124921b42c2922a973649fea2d95e5bf422f30190508d780fc2798a6",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0039.json",
+      "bytes": 59379,
+      "sha256": "d9dadf5947b5b12d247cef7895c883b752b2a4a3a995da1e5f649b856eee6db7",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0040.json",
+      "bytes": 59709,
+      "sha256": "96ac47abbc9d2eb023970a643624cfff161fff1eeab1d828ee036665f9c4ea94",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0041.json",
+      "bytes": 59598,
+      "sha256": "365d30a5f3c3c8a2ff93e3d77a369ebecef2c9d5e992e5b1c33b66b77d5838f7",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0042.json",
+      "bytes": 59383,
+      "sha256": "d6fe579b397fc2c48a3ad523fcbda004163490c490bfea09fae616f37680b19f",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0043.json",
+      "bytes": 59685,
+      "sha256": "0c8bc57fc25a2da334f5bc52c4cb73d2264ed0825efd1300bdd504a452620e07",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0044.json",
+      "bytes": 59468,
+      "sha256": "14a3adfddc6be5562536c98592dd4e04366cc4508aab129e2b50ae97c1b1fdaf",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0045.json",
+      "bytes": 59864,
+      "sha256": "d3730eedf89d7c88327b7856d9abcc2f0ec3fd4072e8a500bda2a33b2922c62e",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0046.json",
+      "bytes": 59695,
+      "sha256": "b9a55c0ec36b77ccaecaf663b9064c0556eaae36fba59a5d32065fc4ad87f33b",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0047.json",
+      "bytes": 58765,
+      "sha256": "c7bdcc5e3c0bde6dc3d54ea3bbb4ee20efd8ba2de524eb135c693258ecee066b",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0048.json",
+      "bytes": 59387,
+      "sha256": "d2566f6e795589952c7577f84a2eb76c3ebb89d12e03ff4db9ce4004239929d2",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0049.json",
+      "bytes": 61029,
+      "sha256": "0bced43dae8bd6280d03120e94859d3695698eb209ffb4093d0aa32be86f27a5",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0050.json",
+      "bytes": 59534,
+      "sha256": "4a6a00da1916b55f9949cc69fbd4a0cd845a03dc76c048cf21c5bf10d6038a15",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0051.json",
+      "bytes": 59784,
+      "sha256": "e6d3e599eaf5a00663accd6a2d708c9c137d4fc4e042349062bf33d57842b29c",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0052.json",
+      "bytes": 60656,
+      "sha256": "a06b0589ba7ea34ce51b30e63c3d67805f59e98a8fe22bd6dc77f1b2b45c1831",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0053.json",
+      "bytes": 59736,
+      "sha256": "cdc259daa64aa1a07681522c8f750a427285ff8df1229dc2a8e805b772937606",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0054.json",
+      "bytes": 59692,
+      "sha256": "d8940e5e68368c98c70d30c7fc91acd2dd5217710d67760b5639b61fd41ae692",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0055.json",
+      "bytes": 59760,
+      "sha256": "2ab8c22e669bd87b12a2ac1f010e330f7b9d94aec43daae1ac28007d4251234f",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0056.json",
+      "bytes": 58975,
+      "sha256": "7272d3e3ea90130e7be9317a19f10aba51b52bf1596f803354ad7e583f2c598f",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0057.json",
+      "bytes": 60390,
+      "sha256": "5a972a2d74f64dff4eefb08f0c0a018b5cf7968178834490e87b62a675eccc44",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0058.json",
+      "bytes": 59094,
+      "sha256": "84e84f38c75f48fec9eb9c834de47668e8b283d1401bc55b24f858d34cdda750",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0059.json",
+      "bytes": 59526,
+      "sha256": "e816bfecffa7e64efc2ed959f6ab0b0df4d5cd160c91acf2ad7f7194ef27d79f",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0060.json",
+      "bytes": 60334,
+      "sha256": "d8b787eadcda5116b0174f1e8892f4505d40e7bf50534623be99005df9abc43c",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0061.json",
+      "bytes": 60470,
+      "sha256": "0a0bef7f55217e25962a16a3100e6abbb295ea3d03169cc44e9975d064995ecc",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0062.json",
+      "bytes": 60431,
+      "sha256": "540d983ccca98cc24527f0908d8d66c0ea62e1a1e572eb3cdf83999352bf8666",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0063.json",
+      "bytes": 60793,
+      "sha256": "c61a9385c05ecd646f60326867ad5de1530a60af09dbbbe04d71a606305e8920",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0064.json",
+      "bytes": 59347,
+      "sha256": "f9ca5447896f72f625046e2529d04bd4073089f259f6cdba089c7da15cf59406",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0065.json",
+      "bytes": 59463,
+      "sha256": "e439db34f7458cdab871a6f950186c19e711b6f8e5e66ab1e953a42b07c750f8",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0066.json",
+      "bytes": 60865,
+      "sha256": "925af761e7e792d50fe6c12e6ecaa715b968c55549b6446c095fd6a2e88c9098",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0067.json",
+      "bytes": 59844,
+      "sha256": "c50356d4ceccb331015eff30f563b2e42cf08bb10ab63151788599a54067a26f",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0068.json",
+      "bytes": 59759,
+      "sha256": "9db46b7dab43d32d16de07107c3d309fc8babe49772c62e44c1d845ee4dcaa8b",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0069.json",
+      "bytes": 60078,
+      "sha256": "7b3c45346268b932bc6625bd85c4a28e6351c2e828c17d8ad3f99f7a58b9ac9c",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0070.json",
+      "bytes": 60567,
+      "sha256": "a491a239d398549f1e4912ecaabe93cdbc17adcb259cf83f400cc8204320d167",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0071.json",
+      "bytes": 59685,
+      "sha256": "951250c8a5e4d06efd2c0714e9816c21518d8edc848e617c80bf265b713ae9b4",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0072.json",
+      "bytes": 60176,
+      "sha256": "d3926a30b96d00bd8bd0e09570c87655e01ca9e78749b21f9d880bf7afda0fc3",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0073.json",
+      "bytes": 59295,
+      "sha256": "a71cab2f9675388a04f28ad13cec38ebdbcf9abdcdf69ada8740bbad94e6569f",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0074.json",
+      "bytes": 60539,
+      "sha256": "20ad989d2670abdbcf937478e3aad1efb1b4716cc925e5f47e76d2bd63d8b97d",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0075.json",
+      "bytes": 60200,
+      "sha256": "94b7808e676849918de7b3cbd1e334ec5555f42b66a06f56cb15aa1b7a8055c8",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0076.json",
+      "bytes": 59533,
+      "sha256": "04e0b463b9e9de166da78666caa534c18f31e61b3b49e6971ee7cdcf17ed5518",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0077.json",
+      "bytes": 60344,
+      "sha256": "d5c2c77e4eb28633d0a8bf92cee79a90646b48b34d6e8c038d8b0e9d9807a1dc",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0078.json",
+      "bytes": 60257,
+      "sha256": "bd0a329c8e902259cec337b11daacc2a5e6e4f931c5e9d3eddf603c1be310e5b",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0079.json",
+      "bytes": 60500,
+      "sha256": "126649ee4c728849dc5479f7f4db6fb30d678e7c344dd9a9be68e9203bb97d47",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0080.json",
+      "bytes": 60601,
+      "sha256": "e872c24fa3e0f2fa8d5b0a171c24cf1df5e77ee9c35603841211caee43364db6",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0081.json",
+      "bytes": 60302,
+      "sha256": "b7adff193b17bb82156d2727d955a2eb075996a38cb199aa5a845709020ee5c9",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0082.json",
+      "bytes": 59625,
+      "sha256": "4821e87a86e21e1f1f9325e3c9d32b6970c4ee702c3fd4efc00896277e5603b7",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0083.json",
+      "bytes": 60355,
+      "sha256": "5ba69d70539c4376f23db9d4a5dee5564c3d7efafe8a9566b16db0f891778719",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0084.json",
+      "bytes": 59840,
+      "sha256": "c81501e725b3bb3cae7a8229211426bac007b68b381d0038ba581b69afb9c99e",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0085.json",
+      "bytes": 60262,
+      "sha256": "85b496ead23375b3637f6b77cba88767d41703ca14181d9d4ec175365ca0c3d6",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0086.json",
+      "bytes": 61420,
+      "sha256": "42661d98f27e9ee923a8aac769e0c606e46244e2c952bee99d11b772372cb32f",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0087.json",
+      "bytes": 60930,
+      "sha256": "69ce542a256166715d09b15a32a95166d87d3326f298a4d724d765788194a17b",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0088.json",
+      "bytes": 61064,
+      "sha256": "a00df52610549d3557435ceff336586ebdf58fb9ca1740cd400ca348c231b3c6",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0089.json",
+      "bytes": 60010,
+      "sha256": "ff6d8b3d122f38830a57aa60505a96f77be211562c466393ff362edf42c215bb",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0090.json",
+      "bytes": 59474,
+      "sha256": "c7d18c62cfe8bb21119b599081b225ea625579b09e8226498442efdb63d47fff",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0091.json",
+      "bytes": 59982,
+      "sha256": "bdefb6cbfd1755668d0a7ed572de3ef8b8f01d0c5e6300a7f8488d1f4166bdd0",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0092.json",
+      "bytes": 59659,
+      "sha256": "78412a64cd65792cc36cbf31d20dc372ace746900e32b56681ba6ada632c15b5",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0093.json",
+      "bytes": 60758,
+      "sha256": "d7551760629e5553af3513bfeb582cf2b730096faa05cacef30a5c73a22e9f40",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0094.json",
       "bytes": 60059,
-      "sha256": "3577c6b86b76515ee9538b91e3bc9a99d08399a460b84ae346aca79e6f557478",
+      "sha256": "557db49d5ecb36160cbf3a9ad57d2a4a21278daaa4cea7ea7b12c5d59b6d7339",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0059.json",
-      "bytes": 59531,
-      "sha256": "d6f675ec1282190a588246f7013faf34e7202f67987d3397ec4d88d9d0fce6e0",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0095.json",
+      "bytes": 60297,
+      "sha256": "1930e26ddf4c5cc8a8d1ccf2f596888f9db0782bd06f348590886e43f86a375d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0060.json",
-      "bytes": 60236,
-      "sha256": "7451de7be015d452c1d097d4bd76d5b93eb2cf60e293b0556597f916c2663c9b",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0096.json",
+      "bytes": 60487,
+      "sha256": "a060d70100d9149ceee05d3b5bf4af91c89521b4683bdc00ada5b84bba5b08b4",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0061.json",
-      "bytes": 59594,
-      "sha256": "c4effdbe96d50ce2ac40e18215588be2848f16e74d7d56096ba5585be264e668",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0097.json",
+      "bytes": 60645,
+      "sha256": "3b1382e7984785f8d14f073d5817e727f787a4ae6854ad08f3fc2d026ae11dcf",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0062.json",
-      "bytes": 59791,
-      "sha256": "29cac21435ad5ab3df94e7d920a75567f39428a742afb9a1e8400f97325655cb",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0063.json",
-      "bytes": 61034,
-      "sha256": "1e3c77dc0547890dbb4b158fae5e40b5b9d6fc554cdd02cb02eaa4ec25cd5a64",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0064.json",
-      "bytes": 60495,
-      "sha256": "c1453202211a38a8a9400e09f421e4dcf9b7f67b0148fa07cb0c4538f20fb4c4",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0065.json",
-      "bytes": 60558,
-      "sha256": "1852688870a0a1b3be402534197f35c07afd57745ef61a70413df418633161bf",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0066.json",
-      "bytes": 59986,
-      "sha256": "d04316fb7f23c4a0550cdc36a364deec4a049a20bc660cadd2be83024e1123fc",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0067.json",
-      "bytes": 59430,
-      "sha256": "a2b294275462ab08ea4eb3e1758eace614a6e81cc3cc0213ad7bc010d233f67a",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0068.json",
-      "bytes": 59547,
-      "sha256": "a615cf71f6b47d44aba172a5fa96084b8f1e67b76c5eb9d108db60f68eb2549c",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0069.json",
-      "bytes": 59728,
-      "sha256": "398029195663ca458aa79e28a085abd10dc5a1e98f5db73e9497cd7e0ccc0346",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0070.json",
-      "bytes": 60461,
-      "sha256": "04c45e2564cc2d31ce8a66a58263ae4546c54274aa6498a35cc3287634e9efa9",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0071.json",
-      "bytes": 60563,
-      "sha256": "1d5c56e4fdc6d84ccc4f6c121cf48e5c11cb2d21230b3779db28c9073553c218",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0072.json",
-      "bytes": 59145,
-      "sha256": "d9143b19276126fa009cd4c1bd52e009d139177ae8ecc28fe7f16463219517d4",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0073.json",
-      "bytes": 59808,
-      "sha256": "912f11b34069c0154a248d756f496b0d226609343397d0b6cad7b5feac130b17",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0074.json",
-      "bytes": 60373,
-      "sha256": "9cf1aa298d5cc8f44f8a702c23f34f4f662add97a12801c2f030d19f6ffc651e",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0075.json",
-      "bytes": 60389,
-      "sha256": "ff91cff7cd146da14f52c7802afdface99f10881e3a640ecf90d6a7fb7c417ae",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0076.json",
-      "bytes": 60439,
-      "sha256": "0e2d7bcef56df155cd853c16d77394d123bf0beebf16ce787622f41942f41ae5",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0077.json",
-      "bytes": 60340,
-      "sha256": "8e1c68252509bc02fc3127c275f2620815179751195d5c869a3578d5d0aab95c",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0078.json",
-      "bytes": 60172,
-      "sha256": "c7929972718cf0ab5f8c19fcc903a70dc090f0d4e64a7566406e5570be0c869b",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0079.json",
-      "bytes": 60116,
-      "sha256": "4b938d8e8dda2355719b76fc6beed119177ea562a065acfa17be800d3e9d48d7",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0080.json",
-      "bytes": 60301,
-      "sha256": "5bff1c19a2c02746656349a994949619041af8d7a3bf655fa7443c9bda7c36e7",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0081.json",
-      "bytes": 60467,
-      "sha256": "4e8d32204abbf5ac33ca4beba45ba73a89ea158c16dc9abe7821ec637db914e0",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0082.json",
-      "bytes": 60590,
-      "sha256": "18a26d99c5bd805c4ccadc801ee508eef9047124e75607ec76b63553c4ac7428",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0083.json",
-      "bytes": 60717,
-      "sha256": "ed8ee5d358cd2e41ea4d3d0321f92a7fe4ee8ad12880a4edde892bc87ab642f7",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0084.json",
-      "bytes": 60466,
-      "sha256": "1610c8dadb9fb18199f4bc71c5b00d8121346f54603c644c4d06f5c44199ad4f",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0085.json",
-      "bytes": 61139,
-      "sha256": "1358acbe0cf784326615f768d8ae1c80ca3435a4ace7cbbeb9927997a981ab5f",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0086.json",
-      "bytes": 60733,
-      "sha256": "663eb37af5d936ca60456e742e7a63288614ac59a2cbcc347cd59f8a3a20b9f7",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0087.json",
-      "bytes": 60511,
-      "sha256": "6a7b24fe1b5121f5bde698bc6619bc9b9b15ae68eb3eb272e30df6b82d378d6b",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0088.json",
-      "bytes": 60318,
-      "sha256": "549cb286b0af3193fd132d75cdaaf203aad3d0c0545a58a08e292daa65d50fcb",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0089.json",
-      "bytes": 60905,
-      "sha256": "c2bec8591710a45260032838eb976b2964b13439de66ccb3b1400d03f2d91322",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0090.json",
-      "bytes": 59606,
-      "sha256": "da1a75aab1787888e499c459d5a4c68ddfd6bb0be2202851ae038446d6e69b4f",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0091.json",
-      "bytes": 60874,
-      "sha256": "ace72b23f3dd7ff31f8ab5feb5379b3f2b784e18c86a7ee5d1ee7398248efe86",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0092.json",
-      "bytes": 61093,
-      "sha256": "eb3ad6d87d20be9556fd1876679c79f6ab241ab3686edcfddfa43733a5f453bc",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0093.json",
-      "bytes": 61088,
-      "sha256": "2ce68d4c5c996a2ae580e70bacbc5ea2c3304ac1ae9386eeebcaf97a2e1b3f2d",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0094.json",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0098.json",
       "bytes": 60877,
-      "sha256": "526cc2b1dddc31929ed712ec3aa20f03e2818485c08385763dc1ab7937587dd8",
+      "sha256": "c166b975de45f86cdcc76e01ecce8b367e77e78a1aacc70e8a4a988a8c3e6fa6",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0095.json",
-      "bytes": 60445,
-      "sha256": "9767c06dc9709d903d53c97d4994a4be8fcefbe64968f249b3dcb6e8625abafd",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0099.json",
+      "bytes": 60243,
+      "sha256": "6e10066b6f061931f974fc6956528ecacf3d769b0845c208bc1d8dead18aff32",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0096.json",
-      "bytes": 60484,
-      "sha256": "746fa65e327b35373a46ffca5523ce07dddf423e5d27e9fef340c738c8a43606",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0100.json",
+      "bytes": 60636,
+      "sha256": "3fb4e6ad05cee602f18ab583f4e7988e459c3dcd92b5f48f011b5980179b0ef8",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0097.json",
-      "bytes": 61231,
-      "sha256": "331821d06d335f3cb816ba52e72bf4ea497bad9f812dff7296896d8487e2e605",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0101.json",
+      "bytes": 60717,
+      "sha256": "2eae791ee5b0b90136fe36ae68ddd4773c09316f9e58f369dd92b208a472973b",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0098.json",
-      "bytes": 61329,
-      "sha256": "9c0fd93fc67075e530d07de6aba80895aaa8d2b86dfe867cee861f652e672744",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0102.json",
+      "bytes": 59560,
+      "sha256": "8f5a2edc271f3a40781abec87589f6e8220b3b58931749497df490d6165c65f0",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0099.json",
-      "bytes": 61182,
-      "sha256": "34b333fc314628c295937af932564084d4b54e46200c34e862738ebdd4c3981a",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0103.json",
+      "bytes": 60407,
+      "sha256": "ff78125c46c9da047575982807ebaed233af5157e98adf22c3d098321449ab25",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0100.json",
-      "bytes": 60609,
-      "sha256": "4527690dd0756af8ec7dd8d88d7174c18ae99fcf3047e8242380dcdc2900fae7",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0104.json",
+      "bytes": 60964,
+      "sha256": "2c14f56a1dcd1216ad7eaeb66436ff04a618ce68310bd6957ab83ca1c1456495",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0101.json",
-      "bytes": 60550,
-      "sha256": "9a241fb7b625bb14a21288f3fe5a3c6b9e15491a373f924e43b0e72431128b97",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0105.json",
+      "bytes": 60119,
+      "sha256": "1bb47fa0aafd7219dcc8117839113576191845e623559f381491bca66345715b",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0102.json",
-      "bytes": 60430,
-      "sha256": "ff73a124c863a2a1e69c3878f3347cf69795db2fa31c76f4e65da21e542f6e95",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0103.json",
-      "bytes": 60449,
-      "sha256": "71cf9daac72603e18389852f60fd7f09fa6c3b36c9913e066daae186536f15fc",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0104.json",
-      "bytes": 60954,
-      "sha256": "9b9443bb3d07bfb5b2fa24ec2b3305ff114574d4b23afa05bc427778618025bb",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0105.json",
-      "bytes": 60215,
-      "sha256": "2f61fe5e03de4a1b790414d694866c416bfd2a6f461390c7d7e012466507c77f",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0106.json",
-      "bytes": 61027,
-      "sha256": "2b52c418d5bed6c49dfc0f85a3dfd4a587bfcf8f0b6f01ebc3c9063ddc54fcf0",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0107.json",
-      "bytes": 61611,
-      "sha256": "6706307d4ff72306b73712a927a8484fda54dc5445eba0fd99b711ed21e7eb2c",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0108.json",
-      "bytes": 60880,
-      "sha256": "1cd9670ea75945b2d0954cbcc19bb0be974b6cf6b8aee7d8a6e90eeb2ebfaff3",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0109.json",
-      "bytes": 60348,
-      "sha256": "ba0d627e6bd7194ae09d27f813a51926a2b02906e78d81f2e2169e3d7ad06956",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0110.json",
-      "bytes": 59815,
-      "sha256": "ab623b761802fd776aaffba383abda0b3edf9a4e99ec74aa1ee29bd29458ef5e",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0111.json",
-      "bytes": 60572,
-      "sha256": "e0df8584593827d8ea08c95002be3936a1bddc216ef624c6a4b443a51a412aec",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0112.json",
-      "bytes": 60156,
-      "sha256": "bb043a2322da3879cc351b00eacbde159c59a33866d46775e5049773d2380ed5",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0113.json",
-      "bytes": 60552,
-      "sha256": "a092fea4294d86812e587a6f2ba2a5807ebfc2c01e6c5d7b8f7151c65470d011",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0114.json",
-      "bytes": 60931,
-      "sha256": "2eb2936ccb0948968e623acee58ff4f03b77e379f8206483ac7020c63fbdf42d",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0115.json",
-      "bytes": 60193,
-      "sha256": "785ec9ecbf114dde53495e60b7fef7f013bab449b08a4133e401bb5b20dfe17f",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0116.json",
-      "bytes": 60965,
-      "sha256": "ea0f4858de7e88805060c3b9a025988fc1cd311d67667e41ec37933bcb815f8a",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0117.json",
-      "bytes": 59962,
-      "sha256": "fa769850c3b7084a397aa6bcf0b935e066aa60018ead7f86553af9dc02363152",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0118.json",
-      "bytes": 61169,
-      "sha256": "6243ced8468a6863fccb057e80f782a082ac7c825f866ec085e50ec0b4511bee",
-      "records": 100
-    },
-    {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0119.json",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0106.json",
       "bytes": 61286,
-      "sha256": "2591eae2c824bd634ae364947bb2a4e68786bf9e833b9b3ce47027a3b710f661",
+      "sha256": "77d15e1b3359dc4dce239df19e4f30ef5d6989eebbbee2c61e8e026e6e328365",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0120.json",
-      "bytes": 60112,
-      "sha256": "535a30b00b73b52e6563b9b8547b6c525442e66f910141dcb9806ee0e0e0ae2c",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0107.json",
+      "bytes": 60912,
+      "sha256": "395154c3926c2b7a76b9dfe8274f8552bbcd9b67e56f4ca54b7408faebd50167",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0121.json",
-      "bytes": 60902,
-      "sha256": "acd12b9fa09de9a690dabf0430ee07906ca3d785fccf6e0cbb5625443ee9ae9e",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0108.json",
+      "bytes": 60867,
+      "sha256": "8752b7a08ea01a5259787049c57f7cb7082efc7e6c76886d9210941ba8b54d8a",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0122.json",
-      "bytes": 61223,
-      "sha256": "34b9c288d563a34b3d0713d67561fad7ed484abc18e2a9b64f9495cb309267c4",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0109.json",
+      "bytes": 61352,
+      "sha256": "821c244427e0f88284439d3b213b2bbdf2efcb08a1aa9d26a858ebe03626a382",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0123.json",
-      "bytes": 60682,
-      "sha256": "efa5f385700aab5bbe2e6d3cc6ec31226dac771ebdeeb041f91059550321c20d",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0110.json",
+      "bytes": 60286,
+      "sha256": "08e650898a604d439716e5beb400394fb578298dbd2c150267d71f569c15421a",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0124.json",
-      "bytes": 60806,
-      "sha256": "e00cc3d59366568586c19cb35aa97b1934dcf3798b01b961868718773a6145c1",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0111.json",
+      "bytes": 60829,
+      "sha256": "a8150939a62728809090fc6e4c6c7bb192c213ce3a020442f8eebf9ae012eb32",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0125.json",
-      "bytes": 61205,
-      "sha256": "96ba341be0b739b6fe42fdeb42d7e5f355d591b4e15aaa641def5139b3f88e0e",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0112.json",
+      "bytes": 60864,
+      "sha256": "2b81fd055452f138df91001bb764a29b35e9b5dcd1c0af2d4220659d6c931006",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0126.json",
-      "bytes": 60862,
-      "sha256": "5c75b35d8b134dd5a2b4118bce06f5c6b6c0ef53a99f8494933190b22b0bdfdf",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0113.json",
+      "bytes": 60137,
+      "sha256": "0e9a32f1862ad24e3b806f4dc61663f247bfe8a8fe347e9c3a431d30f99e52c1",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0127.json",
-      "bytes": 61390,
-      "sha256": "fdd42480af0731736e007c2a3a9ae24d6fb970e8591a11435fa0a7aeac175fd0",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0114.json",
+      "bytes": 60608,
+      "sha256": "9adb34a538c9a3870d661957f0b969e4660d996ca68c101fa1d11c6017449003",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0128.json",
-      "bytes": 60989,
-      "sha256": "d6e9a3bbd62bc72d26dcc0ea6207d000e68983c868f9ede670aba15862ce2b0d",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0115.json",
+      "bytes": 61482,
+      "sha256": "3d6aaadd67cb3189246c2e9799c36a938e290eed8e7122d81e5d86198a9000df",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0129.json",
-      "bytes": 61888,
-      "sha256": "584f1b088d183e05b8f5b4407232e46104d9e8d58dbc97c7260db2476f119eff",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0116.json",
+      "bytes": 60760,
+      "sha256": "52f3cfdeaeeeef1cf76198629c2ceba6cf4b4f7f3263f319af7abe20565e7838",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0130.json",
-      "bytes": 60583,
-      "sha256": "75489462e2ac2228596449ff365a74eb304c6539b0860bf802f65a465baa7cde",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0117.json",
+      "bytes": 61037,
+      "sha256": "05b0e8121ff2b4bf440fc7de851a9389cd5687b8239c614500e53747d9768564",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0131.json",
-      "bytes": 61674,
-      "sha256": "078055d5f082bf3545372d188c074af4baa58bb5f9a2aa634ddbb154b1fa16db",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0118.json",
+      "bytes": 60552,
+      "sha256": "4fb72a4286c0323c9522d653a7336becec2e8b6c82e394ad68d3da7b908a1a73",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0132.json",
-      "bytes": 61560,
-      "sha256": "0ed4f66578e0ff794823a790a97337b7bcc5f1fb6d7fb8e4249e9aa5815988ab",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0119.json",
+      "bytes": 60781,
+      "sha256": "07b13a2d98a5147a287b85b50e449a82e518904880bea0d315b2ae65863be8ba",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0133.json",
-      "bytes": 60963,
-      "sha256": "1dd6f1b1036462fa910e9f9feedc7df4aaf0a9da8acf6a2270e8638f9a6a19cd",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0120.json",
+      "bytes": 61310,
+      "sha256": "5edc406701c6b1b243b14bb758115afb2c35f10249b6f05effccbf3257a2a838",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0134.json",
-      "bytes": 60817,
-      "sha256": "f38db6e88ef036f9f602a566353a9aff1ef1a08b32065f6a8f39478438940b8f",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0121.json",
+      "bytes": 61447,
+      "sha256": "1dfd42938f66bcad4ae5f8f610a67e11bfc9c7b2cd5a1ca3970e4fd00fbbe58d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0135.json",
-      "bytes": 60560,
-      "sha256": "36f499a276e919bc6543b79eec6a63c4998707410cb7f535e0cc96e6d7e3c017",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0122.json",
+      "bytes": 61553,
+      "sha256": "e4d5cf777ace06926c974578d2906f8642fd4c51b4b987c52197991aeae25ec3",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0136.json",
-      "bytes": 61059,
-      "sha256": "219207ad601ca89cbef2fd588950611532889627091c03ad0cfee2c7c08dc5dd",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0123.json",
+      "bytes": 60410,
+      "sha256": "b7ca0e4f405463d454416acb59fb866a30bd59e98ded0d4afdd03d29b909bd8d",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0137.json",
-      "bytes": 61346,
-      "sha256": "3a1aeccc2c43331f9f6a95f92bb677cca2e85a4a057a1ac849ee4fa8d5ae89b4",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0124.json",
+      "bytes": 60651,
+      "sha256": "b4822b9509cde3b7cac7be4bfcd2c039737467969ec1339885b14d719a2f2c91",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0138.json",
-      "bytes": 61463,
-      "sha256": "9a3ccaa8baa2266f1da1b71b7caeda399cb3f9a05577f73e50be636942ec11d9",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0125.json",
+      "bytes": 60444,
+      "sha256": "5b5b237389e2343d34991b3c770f056c950396b1797c4f1d206917f3929b3e53",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0139.json",
-      "bytes": 60882,
-      "sha256": "83ee978ef9433fb344146316cc9572da3238d8ee686d7a2df799008773157aa2",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0126.json",
+      "bytes": 60722,
+      "sha256": "4c03a3c27e764d09bbe365e86f3851439e1da67e0fd80d7b54f3eb93951285fa",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0140.json",
-      "bytes": 60525,
-      "sha256": "e65940359df17e3646f60bb49c0bd2e7ae618728854809236b775df56c4a49ba",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0127.json",
+      "bytes": 61169,
+      "sha256": "a39e16acfe3bed7d459829d081a93c1c04934aed2dde83d9b29c75cd960d9e71",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0141.json",
-      "bytes": 60779,
-      "sha256": "632cf8d181b89bd5094c68891982ed7cfed69f696d01ee65fec71b31bd61229e",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0128.json",
+      "bytes": 60733,
+      "sha256": "c9b22986d099bdf5d1deb6498b7174daac72fa56b1d1c4d24868ccf8a989202f",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0142.json",
-      "bytes": 61003,
-      "sha256": "03d2cf4590a47b966a173e0fb91480cce4d48e62f802891b0c34e93fc50745e8",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0129.json",
+      "bytes": 61353,
+      "sha256": "88c6d342c5b7dffa2da4c6d20900c78a98a936756fdf2b4fbeb0c38298608992",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0143.json",
-      "bytes": 61506,
-      "sha256": "5651a2f63d98cbfbb47f9e2b69dcda31390081ac366426b8865900ce438d0960",
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0130.json",
+      "bytes": 61493,
+      "sha256": "dc2c65b6d16207a9b330b8d3825f4807434a002ac6be10e7ee22dea1f941aee2",
       "records": 100
     },
     {
-      "path": "raw/cfpb/api/ingest_date=2026-11-24/run_id=api_20261124T135136Z_6b7568/response_0144.json",
-      "bytes": 24357,
-      "sha256": "5c6191eb49aab605c0a8d34cdd73c29b4a32f121f2f293892724df8cb2e2c1c0",
-      "records": 39
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0131.json",
+      "bytes": 61500,
+      "sha256": "c54b33c480fc3684f7f25ccb911cb21ae80c19e7e6fcc6737a49acbfaab165c6",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0132.json",
+      "bytes": 60715,
+      "sha256": "64a8e9cf4f0eb217e2ac7d017c78d66be010fa7097c4a24f5c1ea9227c65c003",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0133.json",
+      "bytes": 60163,
+      "sha256": "6ef30b4bd3e24b340f8bb6baf7664fd18bcdcfc1ac9418c5f6de6e832d0006b5",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0134.json",
+      "bytes": 60063,
+      "sha256": "89437310667ba3096addd4552c91b38a87dc06b7d2341fac13b4fb564c20d95d",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0135.json",
+      "bytes": 60833,
+      "sha256": "feafdcb8662f1d0f00b2cdf1e03fd5f6f59b6a4d06afa7cf6a712ab3df5210d6",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0136.json",
+      "bytes": 60373,
+      "sha256": "73fd933b9ffcc021f2d2e7373de257934c9fcaa0ca143b93f2e13dc484a14085",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0137.json",
+      "bytes": 60921,
+      "sha256": "113388995cff7edf02d48a31b61823936afa1fba3fde9ff08776f78afeffd7aa",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0138.json",
+      "bytes": 60113,
+      "sha256": "0b0a232c882ea892d9242a8445c4e8c47e9f5e88ca2eff1230e02103dfe79d23",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0139.json",
+      "bytes": 61345,
+      "sha256": "78d86abc5ba018c33e01c7818ed9f70975b4e969fc2f8c23fa3f1d3c6362cf79",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0140.json",
+      "bytes": 60617,
+      "sha256": "13ae9a5b6854b6e7e1b92dced39e13dbf3af0fec737209ed1ff7ef3c0ac8f4bd",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0141.json",
+      "bytes": 60808,
+      "sha256": "02ce790bc65351d73a38eaa1c66a8081796d371f82fc1092a0c611e69b038784",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0142.json",
+      "bytes": 61245,
+      "sha256": "44be0835b2148c1dd129244d50b45a4f4af55ed76bea2365d5a352933eaff7cf",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0143.json",
+      "bytes": 60396,
+      "sha256": "332e266008e7bde050dc57c60ec2f3a36a3be65ed7f3b4b1f76440fd68b54f74",
+      "records": 100
+    },
+    {
+      "path": "raw/cfpb/api/ingest_date=2026-11-30/run_id=api_20261130T135151Z_b72070/response_0144.json",
+      "bytes": 57944,
+      "sha256": "9d0b0c4ec3ebe35d59bbaf5ccf863bd7e0a3e6038751f3f553ce54d0640926aa",
+      "records": 94
     }
   ],
-  "record_count": 14339,
+  "record_count": 14394,
   "high_water_mark": {
     "previous": null,
     "next": {
-      "date_received": "2026-11-23",
-      "complaint_id": "33624989"
+      "date_received": "2026-11-30",
+      "complaint_id": "34181190"
     }
   },
   "source_meta": {
     "license": "CC0",
-    "last_updated": "2026-11-23T12:00:00-05:00",
-    "last_indexed": "2026-11-24T12:00:00-05:00",
-    "total_record_count": 19397176,
+    "last_updated": "2026-11-30T12:00:00-05:00",
+    "last_indexed": "2026-11-30T12:00:00-05:00",
+    "total_record_count": 19534751,
     "is_data_stale": false,
     "has_data_issue": false
   },
-  "code_version": "85dca90",
+  "code_version": "86bb614",
   "completeness": {
-    "expected_total": 14339,
+    "expected_total": 14394,
     "expected_total_is_exact": true,
-    "unique_records_fetched": 14339
+    "unique_records_fetched": 14394
   }
 }
