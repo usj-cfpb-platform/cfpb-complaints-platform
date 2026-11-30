@@ -493,7 +493,7 @@ def issues(st: Any, q: Query) -> None:
 
     st.caption(
         "Bars: share of the segment's complaints per issue (selected filters). Coral = an issue "
-        "label in the fund-access definition above."
+        "label in the fund-access definition above (also outlined, for colour-blind readers)."
     )
     top_share = max(
         (r.get("share_pct") or 0 for s in summary.values() for r in s.get("top", [])), default=0
@@ -525,6 +525,12 @@ def issues(st: Any, q: Query) -> None:
                     alt.value(theme.ALERT),
                     alt.value(theme.SEGMENT_COLORS[seg]),
                 ),
+                # Outline as a second cue: coral next to gold is close for some colour-blind
+                # viewers (deuteranopia), so the highlight must not rely on colour alone.
+                stroke=alt.condition(
+                    "datum.fund_access", alt.value(theme.IVORY), alt.value("transparent")
+                ),
+                strokeWidth=alt.condition("datum.fund_access", alt.value(2), alt.value(0)),
                 tooltip=[
                     alt.Tooltip("issue:N", title="Issue"),
                     alt.Tooltip("complaints_display:N", title="Complaints"),

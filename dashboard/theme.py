@@ -38,7 +38,14 @@ h2, h3 {{ color: {GOLD}; font-weight: 500; }}
       font-size: .74rem; letter-spacing: .06em; white-space: normal; }}
 [data-testid="stMetricLabel"] div {{ overflow: visible; white-space: normal; }}
 [data-testid="stMetricValue"] {{ font-family: Georgia, serif; color: {IVORY}; }}
-[data-testid="stMetricValue"] > div {{ font-size: 1.75rem; }}
+[data-testid="stMetricValue"] > div {{ font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+      white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word; }}
+/* Narrow screens or projectors (< 1000 px): cards wrap two per row instead of truncating. */
+@media (max-width: 1000px) {{
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {{ flex-wrap: wrap; }}
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"] {{
+      min-width: calc(50% - 1rem); flex: 1 1 calc(50% - 1rem); }}
+}}
 [data-testid="stHeaderActionElements"] {{ display: none; }}
 .cfpb-note {{ color: {MUTED}; font-size: .86rem; border-left: 2px solid {GOLD};
       padding: .2rem .7rem; margin: .4rem 0 1rem 0; }}
