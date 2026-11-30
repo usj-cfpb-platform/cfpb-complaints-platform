@@ -29,13 +29,103 @@ Runner = Callable[[Sequence[Mapping[str, Any]]], list[dict[str, Any]]]
 DEFAULT_OUT = Path("docs/analysis")
 
 
+FUND_ACCESS_FIELDS = ("issue", "sub_issue", "sub_product")
+
+
+def fund_access_pipeline(
+    filters: Mapping[str, Any], segment: str, definition: Mapping[str, Sequence[str]]
+) -> list[dict[str, Any]]:
+    """Complaints of one segment and how many match its fund-access definition.
+
+    ``definition`` maps a field (issue, sub_issue, sub_product) to exact CFPB labels; a complaint
+    counts when it matches any label of any field. Filters go through ``queries.build_match``.
+    """
+    hit = {"$or": [{"$in": [f"${fld}", list(labels)]} for fld, labels in definition.items()]}
+    return [
+        {"$match": queries.build_match({**filters, "segment": [segment]})},
+        {
+            "$group": {
+                "_id": None,
+                "complaints": {"$sum": 1},
+                "fund_access": {"$sum": {"$cond": [hit, 1, 0]}},
+            }
+        },
+    ]
+
+
+def fund_access_shares(
+    run: Runner,
+    filters: Mapping[str, Any],
+    definition: Mapping[str, Mapping[str, Sequence[str]]],
+    segments: Sequence[str],
+) -> dict[str, Any]:
+    """Fund-access share per segment, each with its own declared definition (None if undeclared)."""
+    out: dict[str, Any] = {}
+    for seg in segments:
+        spec = {
+            f: list(v)
+            for f, v in (definition.get(seg) or {}).items()
+            if f in FUND_ACCESS_FIELDS and v
+        }
+        if not spec:
+            out[seg] = {
+                "definition": None,
+                "complaints": None,
+                "fund_access": None,
+                "share_pct": None,
+            }
+            continue
+        rows = run(fund_access_pipeline(filters, seg, spec))
+        total = int(rows[0]["complaints"]) if rows else 0
+        hits = int(rows[0]["fund_access"]) if rows else 0
+        out[seg] = {
+            "definition": spec,
+            "complaints": total,
+            "fund_access": hits,
+            "share_pct": m.pct(hits, total),
+        }
+    return out
+
+
+def sub_issue_pipeline(
+    filters: Mapping[str, Any], issue: str | None = None
+) -> list[dict[str, Any]]:
+    """Issue / sub-issue counts per segment, to choose the exact fund-access labels."""
+    match = queries.build_match(filters)
+    if issue:
+        match["issue"] = issue
+    return [
+        {"$match": match},
+        {
+            "$group": {
+                "_id": {
+                    "segment": "$segment",
+                    "issue": "$issue",
+                    "sub_issue": {"$ifNull": ["$sub_issue", "No sub-issue"]},
+                },
+                "complaints": {"$sum": 1},
+            }
+        },
+        {
+            "$project": {
+                "_id": 0,
+                "segment": "$_id.segment",
+                "issue": "$_id.issue",
+                "sub_issue": "$_id.sub_issue",
+                "complaints": 1,
+            }
+        },
+        {"$sort": {"segment": 1, "complaints": -1}},
+    ]
+
+
 def collect(
     run: Runner,
     seg_a: str,
     seg_b: str,
     date_from: str | None = None,
     date_to: str | None = None,
-    fund_access_issues: Sequence[str] = (),
+    fund_access: Mapping[str, Mapping[str, Sequence[str]]] | None = None,
 ) -> dict[str, Any]:
     """Run every query and compute the Turn 5 measures. ``run`` executes one pipeline."""
     base: dict[str, Any] = {"segment": [seg_a, seg_b]}
@@ -52,13 +142,7 @@ def collect(
     channels = run(queries.channel_mix(base))
     lag = m.by_segment(run(queries.routing_lag_summary(base)))
     states = run(queries.state_distribution(base))
-    fund_access = {
-        seg: round(
-            sum(r["share_pct"] for r in issues if r["segment"] == seg and r["issue"] in wanted), 2
-        )
-        for wanted in [set(fund_access_issues)]
-        for seg in (seg_a, seg_b)
-    }
+    fund = fund_access_shares(run, base, fund_access or {}, (seg_a, seg_b))
 
     years = sorted({r["year_month"][:4] for r in trend})
     yearly = []
@@ -86,8 +170,7 @@ def collect(
         "routing_lag": {s: dict(lag[s]) if s in lag else None for s in (seg_a, seg_b)},
         "issue_top": {s: m.top_n(issues, s, "issue") for s in (seg_a, seg_b)},
         "issue_gaps": m.share_gaps(issues, "issue", seg_a, seg_b)[:10],
-        "fund_access_issues": sorted(fund_access_issues),
-        "fund_access_share_pct": fund_access if fund_access_issues else None,
+        "fund_access": fund,
         "state_gaps": m.share_gaps(states, "state", seg_a, seg_b)[:10],
         "response_gaps": m.share_gaps(responses, "company_response", seg_a, seg_b),
         "channel_gaps": m.share_gaps(channels, "channel", seg_a, seg_b),
@@ -121,12 +204,27 @@ def render_markdown(result: Mapping[str, Any], freshness: Mapping[str, Any] | No
         lines += ["| Issue | Complaints | Share % |", "|---|---:|---:|"]
         for r in result["issue_top"][seg]:
             lines.append(f"| {r['issue']} | {_fmt(r['complaints'])} | {r['share_pct']} |")
-    fa = result.get("fund_access_share_pct")
-    if fa:
-        lines += [
-            "",
-            f"Fund-access issues {result['fund_access_issues']}: share within segment {fa}.",
-        ]
+    lines += ["", "## Q2 Fund-access theme (same theme, each segment's own CFPB labels)", ""]
+    lines += [
+        "| Segment | Complaints | Fund-access | Share % | Labels counted |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for seg in (a, b):
+        f = result["fund_access"].get(seg) or {}
+        spec = f.get("definition")
+        shown = (
+            "; ".join(f"{k}: {', '.join(v)}" for k, v in spec.items()) if spec else "not declared"
+        )
+        lines.append(
+            f"| {seg} | {_fmt(f.get('complaints'))} | {_fmt(f.get('fund_access'))} "
+            f"| {_fmt(f.get('share_pct'))} | {shown} |"
+        )
+    lines += [
+        "",
+        "Limitation: the two segments use different CFPB issue lists, so the labels differ between "
+        "segments. Both sides count the same theme (problems accessing funds), but not the same "
+        "label text. A segment without a declared definition shows n/a, never 0 %.",
+    ]
     t = result["timely_overall"]
     lines += ["", "## Q3 Timely company response (Yes / (Yes + No))", ""]
     lines += [
@@ -185,10 +283,13 @@ def _cli(argv: list[str] | None = None) -> int:
     parser.add_argument("--date-from")
     parser.add_argument("--date-to")
     parser.add_argument(
-        "--fund-access-issue",
-        action="append",
-        default=[],
-        help="exact CFPB issue label counted as a fund-access problem (repeatable)",
+        "--list-sub-issues",
+        action="store_true",
+        help="print issue / sub-issue counts per segment (to pick fund-access labels) and exit",
+    )
+    parser.add_argument("--issue", help="with --list-sub-issues: only this issue label")
+    parser.add_argument(
+        "--top", type=int, default=40, help="with --list-sub-issues: rows per segment"
     )
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--name", default="turn5_analysis_results")
@@ -202,13 +303,26 @@ def _cli(argv: list[str] | None = None) -> int:
         print(f"expected exactly two segments in config, found {segments}", file=sys.stderr)
         return 2
     db = get_db()
+    if args.list_sub_issues:
+        filters = {"segment": segments}
+        if args.date_from:
+            filters["date_from"] = args.date_from
+        if args.date_to:
+            filters["date_to"] = args.date_to
+        printed: dict[str, int] = {}
+        for r in queries.run(db, sub_issue_pipeline(filters, args.issue)):
+            printed[r["segment"]] = printed.get(r["segment"], 0) + 1
+            if printed[r["segment"]] <= args.top:
+                print(f"{r['segment']}\t{r['complaints']}\t{r['issue']}\t{r['sub_issue']}")
+        return 0
+    fund_access = (load_settings().get("analysis") or {}).get("fund_access") or {}
     result = collect(
         lambda p: queries.run(db, p),
         segments[0],
         segments[1],
         args.date_from,
         args.date_to,
-        args.fund_access_issue,
+        fund_access,
     )
     last = db.pipeline_runs.find_one(sort=[("finished_at", -1)]) or {}
     freshness = last.get("freshness")

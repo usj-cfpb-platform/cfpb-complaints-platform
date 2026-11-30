@@ -790,8 +790,33 @@
       "reliable": true
     }
   ],
-  "fund_access_issues": [],
-  "fund_access_share_pct": null,
+  "fund_access": {
+    "deposit_accounts": {
+      "definition": {
+        "sub_issue": [
+          "Deposits and withdrawals",
+          "Deposits or withdrawals",
+          "Problem accessing account",
+          "Funds not received from closed account",
+          "Funds not handled or disbursed as instructed"
+        ]
+      },
+      "complaints": 501691,
+      "fund_access": 152553,
+      "share_pct": 30.41
+    },
+    "transfers_payments": {
+      "definition": {
+        "issue": [
+          "Money was not available when promised",
+          "Trouble accessing funds in your mobile or digital wallet"
+        ]
+      },
+      "complaints": 204954,
+      "fund_access": 23010,
+      "share_pct": 11.23
+    }
+  },
   "state_gaps": [
     {
       "state": "Missing",

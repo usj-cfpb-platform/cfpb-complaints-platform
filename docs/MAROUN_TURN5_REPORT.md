@@ -19,13 +19,14 @@ to Ali. The brief file itself is not in the repository.
 | # | Question | Demo | Source (only `database.queries`) |
 |---|---|---|---|
 | Q1 | How did monthly complaint volumes change for deposit accounts vs transfers (labels changed in April 2017)? | | `monthly_trend` |
-| Q2 | Which issues dominate each segment, and how large is the share of fund-access problems in each? | yes | `issue_mix` (+ `--fund-access-issue`) |
+| Q2 | Which issues dominate each segment, and how large is the share of fund-access problems in each? | yes | `issue_mix` + fund-access theme (`analysis.fund_access`) |
 | Q3 | Is the timely-response rate different between the segments, and has it changed over time? | yes | `timely_rate`, overall and per year |
 | Q4 | How do company responses differ (e.g. share closed with monetary relief)? | | `company_response_mix` |
 | Q5 | Do routing interval, channel or state mix differ? | | `routing_lag_summary`, `channel_mix`, `state_distribution` |
 
-The fund-access issue labels are NOT hard-coded: after reading the real labels in the Q2 table, they
-are passed explicitly (`--fund-access-issue "<exact label>"`, repeatable) and recorded in the output.
+The fund-access labels are NOT hard-coded in the code: they are declared per segment in
+`config/settings.yaml` (`analysis.fund_access`) after listing the real values with
+`--list-sub-issues`, recorded in the output, and read by the dashboard too.
 
 ### Metric definitions
 
@@ -54,35 +55,37 @@ are passed explicitly (`--fund-access-issue "<exact label>"`, repeatable) and re
 
 ```
 docker compose up -d
-docker compose run --rm spark python -m analytics.run_analysis
-# optional: --date-from 2024-01-01 --fund-access-issue "<exact issue label>"
+docker compose run --rm spark python -m analytics.run_analysis --name turn5_full_history
+docker compose run --rm spark python -m analytics.run_analysis --date-from 2024-01-01
+# list the real labels before changing the theme:
+docker compose run --rm spark python -m analytics.run_analysis --list-sub-issues --issue "Managing an account"
 ```
 
 Outputs `docs/analysis/turn5_analysis_results.{json,md}` (also printed). Pure-logic tests need no
 database: `python -m pytest tests/unit/test_analytics.py`.
 
-## 6. Results on real data (26 Nov 2026)
+## 6. Results on real data (30 Nov 2026, demo data)
 
-Run on the laptop against load `load_20261126T170954Z_1a407d` (raw 19,310,325 rows, 706,017 curated
-complaints, balanced, quality gate WARN with 3 minor warnings; latest complaint 2026-11-23).
+Numbers come from the demo load `load_20261124T173513Z_30feed` (raw 19,434,750 rows, 706,645 curated
+complaints, balanced; latest complaint 2026-11-23). The first run of 26 Nov used an earlier load
+(706,017); after the API batches were added the outputs were re-run (PR #31) and this report,
+`docs/analysis.md` and the dashboard now quote the same 706,645.
 Full tables, interpretation and the limitation next to each result are in `docs/analysis.md`;
 raw outputs in `docs/analysis/turn5_full_history.{md,json}` (all dates) and
-`docs/analysis/turn5_analysis_results.{md,json}` (from 2024-01-01 with the fund-access labels).
+`docs/analysis/turn5_analysis_results.{md,json}` (from 2024-01-01).
 
 | Measure | Result |
 |---|---|
-| Volume, all years | deposits 501,237; transfers 204,780 (sum 706,017 = MongoDB total) |
-| Timely %, since 2024 | 99.32 % vs 98.43 %, gap 0.89 pp (95 % CI 0.81-0.96) |
+| Volume, all years | deposits 501,691; transfers 204,954 (sum 706,645 = MongoDB total) |
+| Timely %, since 2024 | 99.32 % vs 98.43 %, gap 0.89 pp (95 % CI 0.82-0.96) |
 | Timely %, all years | 98.78 % vs 98.29 %, gap 0.49 pp (0.42-0.55); gap reverses in 2016-2017 |
-| Fund-access issue share (2 labels), since 2024 | transfers 10.86 %; deposits has no equivalent label |
-| Monetary relief, since 2024 | 12.41 % vs 4.66 % |
+| Monetary relief, since 2024 | 12.42 % vs 4.67 % |
 | Routing lag since 2024 | mean 1.11 vs 1.15 days, median 0, P90 1 for both |
+| Transfers volume 2024 to 2025 | 16,751 to 84,619 (about 5x) vs deposits 52,821 to 84,195 (about 1.6x); cause not determined |
 
 Findings on the data itself: the two segments share no issue label, so issue shares cannot be
-compared directly (documented as the key limitation of Q2). The 2025 volume jump in transfers
-(16,751 to 84,619) is reported but not explained. No defect was found, so no new defect-log entry.
-Environment note: the Spark image was missing on my laptop and Docker built it automatically
-(about 65 min); this is not caused by the repository.
+compared directly (documented as the key limitation of Q2). No defect was found, so no new
+defect-log entry.
 
 ## 7. Hand-off to Ali (dashboard, Turn 6)
 
