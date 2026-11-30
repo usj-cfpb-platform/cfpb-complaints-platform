@@ -315,3 +315,12 @@ def test_fund_access_query_uses_each_segments_own_definition():
         ]
     }
     assert hit[1]["$and"][1] == {"$or": [{"$in": ["$issue", ["B", "C"]]}]}
+
+
+def test_sub_product_filter_reaches_the_query():
+    check = data.validate_filters(
+        {"sub_product": ["Checking account"]}, options={"sub_product": ["Checking account"]}
+    )
+    db = FakeDB()
+    data.fetch(db, "issue_mix", check.filters)
+    assert db["complaints"].pipelines[0][0]["$match"] == {"sub_product": "Checking account"}

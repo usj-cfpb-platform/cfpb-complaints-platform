@@ -113,6 +113,7 @@ def sidebar(options: dict[str, list[str]], bounds: tuple[date | None, date | Non
     sb.subheader("Refine")
     labels = {
         "product": "Product",
+        "sub_product": "Sub-product (e.g. checking vs savings)",
         "issue": "Issue",
         "state": "State",
         "channel": "Submission channel",

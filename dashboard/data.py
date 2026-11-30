@@ -44,6 +44,7 @@ FUND_ACCESS_FIELDS = ("issue", "sub_issue", "sub_product")
 # Categorical filters offered in the sidebar: filter key -> MongoDB field.
 FILTER_FIELDS: dict[str, str] = {
     "product": "product",
+    "sub_product": "sub_product",
     "issue": "issue",
     "state": "state",
     "channel": "submitted_via",

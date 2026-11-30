@@ -42,6 +42,13 @@ h2, h3 {{ color: {GOLD}; font-weight: 500; }}
 [data-testid="stHeaderActionElements"] {{ display: none; }}
 .cfpb-note {{ color: {MUTED}; font-size: .86rem; border-left: 2px solid {GOLD};
       padding: .2rem .7rem; margin: .4rem 0 1rem 0; }}
+.cfpb-questions {{ background: {PANEL}; border: 1px solid {RULE}; border-left: 3px solid {GOLD};
+      padding: .7rem 1rem .4rem 1rem; margin: .2rem 0 1rem 0; }}
+.cfpb-questions .cfpb-q-title {{ color: {MUTED}; text-transform: uppercase; font-size: .74rem;
+      letter-spacing: .08em; margin-bottom: .3rem; }}
+.cfpb-questions ol {{ margin: 0 0 .3rem 1.1rem; padding: 0; }}
+.cfpb-questions li {{ margin-bottom: .35rem; color: {IVORY}; }}
+.cfpb-questions span {{ color: {MUTED}; font-size: .88rem; }}
 .cfpb-scope {{ color: {MUTED}; font-size: .9rem; margin-top: -.2rem; }}
 </style>
 """

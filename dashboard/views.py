@@ -51,15 +51,40 @@ def headline(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
+DEMO_QUESTIONS = (
+    (
+        "Which issues dominate, and how large are fund-access problems?",
+        "Issues tab: top issues per segment and the fund-access comparison",
+    ),
+    (
+        "Is the timely-response rate different between the two sides, and has it changed?",
+        "Responses and companies tab: timely % per segment and per year",
+    ),
+)
+
+
 def overview(st: Any, q: Query, run: Mapping[str, Any] | None) -> None:
     st.subheader("Overview", anchor=False)
+    items = "".join(
+        f"<li><b>{question}</b><br><span>→ {where}</span></li>"
+        for question, where in DEMO_QUESTIONS
+    )
+    st.markdown(
+        f'<div class="cfpb-questions"><div class="cfpb-q-title">Questions this dashboard '
+        f"answers</div><ol>{items}</ol></div>",
+        unsafe_allow_html=True,
+    )
     head = headline(q("timely_rate"))
     if head["total"] == 0:
         st.warning("No complaints match this selection. Widen the period or remove a filter.")
         return
 
     cols = st.columns(5)
-    cols[0].metric("Complaints", data.fmt_count(head["total"]))
+    cols[0].metric(
+        "Complaints",
+        data.fmt_count(head["total"]),
+        help="Complaints received by the CFPB in the selected period (by date received).",
+    )
     for col, seg in zip(cols[1:3], data.SEGMENTS, strict=True):
         col.metric(data.segment_label(seg), data.fmt_count(head["segments"][seg]))
     cols[3].metric("Timely response", data.fmt_pct(head["timely_pct"]))
@@ -270,7 +295,12 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
 
     partial = sorted({r["month"] for r in rows if r["partial"]})
     blanked = sum(1 for r in rows if r["complaints"] is None)
-    notes = ["Counts by month the CFPB received the complaint."]
+    notes = [
+        "Complaints per month = complaints the CFPB received that month, per segment, selected "
+        "filters. The CFPB renamed its products in April 2017; the old labels (Bank account or "
+        "service, Money transfers, Virtual currency) are mapped to the same segments, but the "
+        "issue lists changed at the same date."
+    ]
     if partial:
         months = ", ".join(f"{m:%b %Y}" for m in partial)
         notes.append(
@@ -674,9 +704,10 @@ def geography(st: Any, q: Query) -> None:
         leaders = ", ".join(f"{r['state']} {r['share_pct']:.1f} %" for r in geo["top"])
         theme.note(
             st,
-            f"Largest shares: {leaders}. Shares follow population and banking footprint, so a "
-            "large state is expected to have many complaints. Grey tiles: no complaints, or "
-            f"fewer than {data.MIN_CELL}.",
+            "Share = complaints from the state ÷ all complaints of the segment (selected filters, "
+            f"complaints without a state included). Largest shares: {leaders}. Shares follow "
+            "population and banking footprint, so a large state is expected to have many "
+            f"complaints. Grey tiles: no complaints, or fewer than {data.MIN_CELL}.",
         )
     off_map = []
     if geo["missing"]:
@@ -715,8 +746,9 @@ def geography(st: Any, q: Query) -> None:
     st.altair_chart(theme.style_chart(bars, height=height), use_container_width=True, theme=None)
     theme.note(
         st,
-        "Channel is how the consumer submitted the complaint (web, phone, referral…). "
-        "Channels under 10 complaints are left out of the chart.",
+        "Share = complaints submitted through the channel ÷ all complaints of the segment "
+        "(selected filters). Channel is how the consumer submitted the complaint (web, phone, "
+        "referral…). Channels under 10 complaints are left out of the chart.",
     )
 
 
@@ -767,8 +799,10 @@ def responses(st: Any, q: Query) -> None:
         )
     theme.note(
         st,
-        "Timely = the company answered within the CFPB's deadline (about 15 days). It says "
-        "nothing about whether the answer solved the problem.",
+        "Timely % = complaints answered on time ÷ (on time + late), selected filters; "
+        "complaints without a timely value are excluded. Timely means the company answered "
+        "within the CFPB's deadline (about 15 days); it says nothing about whether the answer "
+        "solved the problem.",
     )
 
     yearly = [
@@ -819,9 +853,10 @@ def responses(st: Any, q: Query) -> None:
         )
         theme.note(
             st,
-            "“Closed with explanation” is the usual outcome; monetary relief means the company "
-            "paid or refunded the consumer. Responses are reported by the company, not verified "
-            "by the CFPB.",
+            "Share = complaints with this response ÷ all complaints of the segment (selected "
+            "filters). “Closed with explanation” is the usual outcome; monetary relief means the "
+            "company paid or refunded the consumer. Responses are reported by the company, not "
+            "verified by the CFPB; recent complaints may still be “In progress”.",
         )
 
     st.markdown("#### Companies with the most complaints")
@@ -852,6 +887,7 @@ def responses(st: Any, q: Query) -> None:
         )
     theme.note(
         st,
+        "Share = the company's complaints ÷ all complaints of the segment (selected filters). "
         "This is a share of complaints, <b>not a quality ranking</b>: large banks and payment "
         "apps have many more customers, so they receive more complaints.",
     )
