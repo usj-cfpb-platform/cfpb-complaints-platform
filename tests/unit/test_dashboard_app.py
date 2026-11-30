@@ -136,6 +136,8 @@ def test_every_tab_renders_without_error(app):
     coverage = next(df.value for df in at.dataframe if "rule" in df.value.columns)
     assert list(coverage["field"]) == ["sub_issue", "state"]
     assert coverage.set_index("field").loc["sub_issue", "missing"] == "not applicable"
+    assert coverage.set_index("field").loc["sub_issue", "missing_pct"] == "–"
+    assert coverage.set_index("field").loc["state", "missing_pct"] == "3.00"
 
 
 def test_empty_segment_selection_is_refused(app):

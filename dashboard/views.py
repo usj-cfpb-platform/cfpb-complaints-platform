@@ -1192,7 +1192,13 @@ def pipeline_health(
     coverage = field_coverage(report)
     if coverage:
         st.dataframe(
-            pd.DataFrame(coverage)[["field", "rule", "filled_pct", "missing", "missing_pct"]],
+            pd.DataFrame(coverage)[
+                ["field", "rule", "filled_pct", "missing", "missing_pct"]
+            ].assign(
+                missing_pct=lambda f: f["missing_pct"].map(
+                    lambda v: "–" if v is None or v != v else f"{v:.2f}"
+                )
+            ),
             hide_index=True,
             use_container_width=True,
             column_config={
@@ -1202,7 +1208,7 @@ def pipeline_health(
                     "Filled", format="%.1f %%", min_value=0, max_value=100
                 ),
                 "missing": "Missing (count)",
-                "missing_pct": st.column_config.NumberColumn("Missing %", format="%.2f"),
+                "missing_pct": "Missing %",
             },
         )
         theme.note(
