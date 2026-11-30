@@ -235,3 +235,92 @@ def test_timely_by_year_groups_segment_and_year():
     pipeline = db["complaints"].pipelines[0]
     assert pipeline[0]["$match"] == {"segment": "deposit_accounts"}
     assert pipeline[1]["$group"]["_id"] == {"segment": "$segment", "year": "$year"}
+
+
+class FakeStore:
+    def __init__(self, reports):
+        self.reports = reports
+
+    def list_objects(self, prefix):
+        from types import SimpleNamespace
+
+        return [SimpleNamespace(key=k) for k in self.reports if k.startswith(prefix)]
+
+    def get_bytes(self, key):
+        import json
+
+        return json.dumps(self.reports[key]).encode()
+
+
+def test_quality_report_prefers_the_loaded_run_then_newest():
+    store = FakeStore(
+        {
+            "quality/run_id=spark_20261124T000000Z_aaaaaa/quality_report.json": {"run_id": "old"},
+            "quality/run_id=spark_20261129T000000Z_bbbbbb/quality_report.json": {"run_id": "new"},
+        }
+    )
+    assert data.quality_report("spark_20261124T000000Z_aaaaaa", store)["run_id"] == "old"
+    assert data.quality_report(None, store)["run_id"] == "new"
+    assert data.quality_report("spark_unknown", store)["run_id"] == "new"
+
+
+def test_quality_report_missing_or_unreachable_is_data_unavailable():
+    with pytest.raises(data.DataUnavailable):
+        data.quality_report(None, FakeStore({}))
+
+    class Broken:
+        def list_objects(self, prefix):
+            raise ConnectionError("minio down")
+
+    with pytest.raises(data.DataUnavailable):
+        data.quality_report(None, Broken())
+
+
+def test_fund_access_definition_from_settings_and_fallback():
+    settings = {
+        "analysis": {
+            "fund_access": {
+                "deposit_accounts": {"sub_issue": ["Funds not handled or disbursed as instructed"]},
+                "transfers_payments": {"issue": ["Money was not available when promised"]},
+                "unknown_segment": {"issue": ["x"]},
+                "deposit_typo": None,
+            }
+        }
+    }
+    definition, declared = data.fund_access_definition(settings)
+    assert declared is True
+    assert set(definition) == {"deposit_accounts", "transfers_payments"}
+    assert definition["deposit_accounts"] == {
+        "sub_issue": ["Funds not handled or disbursed as instructed"]
+    }
+    fallback, declared = data.fund_access_definition({})
+    assert declared is False
+    assert fallback == {"transfers_payments": {"issue": list(data.FUND_ACCESS_ISSUES)}}
+
+
+def test_fund_access_query_uses_each_segments_own_definition():
+    db = FakeDB()
+    definition = {
+        "deposit_accounts": {"sub_issue": ["A"]},
+        "transfers_payments": {"issue": ["B", "C"]},
+    }
+    data.fetch(db, "fund_access_compare", {"state": ["CA"]}, definition=definition)
+    pipeline = db["complaints"].pipelines[0]
+    assert pipeline[0]["$match"] == {"state": "CA"}
+    hit = pipeline[1]["$group"]["fund_access"]["$sum"]["$cond"][0]["$or"]
+    assert hit[0] == {
+        "$and": [
+            {"$eq": ["$segment", "deposit_accounts"]},
+            {"$or": [{"$in": ["$sub_issue", ["A"]]}]},
+        ]
+    }
+    assert hit[1]["$and"][1] == {"$or": [{"$in": ["$issue", ["B", "C"]]}]}
+
+
+def test_sub_product_filter_reaches_the_query():
+    check = data.validate_filters(
+        {"sub_product": ["Checking account"]}, options={"sub_product": ["Checking account"]}
+    )
+    db = FakeDB()
+    data.fetch(db, "issue_mix", check.filters)
+    assert db["complaints"].pipelines[0][0]["$match"] == {"sub_product": "Checking account"}

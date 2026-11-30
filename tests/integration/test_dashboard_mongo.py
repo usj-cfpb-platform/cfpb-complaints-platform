@@ -105,6 +105,18 @@ def test_every_dashboard_query_runs_on_mongodb(loaded):
     assert {r["segment"] for r in subs} == {"deposit_accounts", "transfers_payments"}
     for seg in ("deposit_accounts", "transfers_payments"):
         assert sum(r["share_pct"] for r in subs if r["segment"] == seg) == pytest.approx(100, 0.1)
+    definition = {
+        "deposit_accounts": {"sub_issue": ["Sub 0"]},
+        "transfers_payments": {"issue": ["Issue 1"]},
+    }
+    fund = {
+        r["segment"]: r for r in data.fetch(db, "fund_access_compare", {}, definition=definition)
+    }
+    deposits_hit = sum(1 for i in range(DEPOSITS) if i % 4 != 3 and i % 2 == 0)
+    transfers_hit = sum(1 for i in range(TRANSFERS) if i % 3 == 1)
+    assert fund["deposit_accounts"]["fund_access"] == deposits_hit
+    assert fund["transfers_payments"]["fund_access"] == transfers_hit
+    assert fund["transfers_payments"]["share_pct"] == round(100 * transfers_hit / TRANSFERS, 2)
     yearly = data.fetch(db, "timely_by_year", {})
     assert {(r["segment"], r["year"]) for r in yearly} == {
         ("deposit_accounts", 2024),

@@ -174,3 +174,101 @@ def test_worst_status_per_dimension():
     assert views._worst(["PASS", "WARN"]) == "WARN"
     assert views._worst(["pass", "fail", "warn"]) == "FAIL"
     assert views._worst([]) == "PASS"
+
+
+REPORT = {
+    "run_id": "spark_x",
+    "completeness_by_field": {
+        "complaint_id": {"missing": 0, "missing_rate": 0.0, "applicability": "required"},
+        "issue": {"missing": 5, "missing_rate": 0.000007, "applicability": "required"},
+        "state": {"missing": 20700, "missing_rate": 0.029293, "applicability": "optional"},
+        "sub_issue": {
+            "missing": 291415,
+            "missing_rate": 0.412392,
+            "applicability": "not_always_applicable",
+        },
+        "consumer_disputed": {"missing": 10, "missing_rate": 1.0, "applicability": "not_in_source"},
+        "segment": {"missing": 0, "missing_rate": 0.0, "applicability": "optional"},
+    },
+}
+
+
+def test_field_coverage_marks_not_applicable_fields_instead_of_missing():
+    rows = {r["field"]: r for r in views.field_coverage(REPORT)}
+    assert "segment" not in rows  # derived columns are not listed
+    assert rows["state"]["missing"] == "20,700" and rows["state"]["missing_pct"] == 2.93
+    assert rows["state"]["counted_as_missing"] is True
+    sub = rows["sub_issue"]
+    assert sub["missing"] == "not applicable" and sub["missing_pct"] is None
+    assert sub["rule"] == "Not applicable to every complaint"
+    assert sub["filled_pct"] == 58.76
+    assert rows["consumer_disputed"]["rule"] == "No longer published by the CFPB"
+    assert rows["consumer_disputed"]["counted_as_missing"] is False
+
+
+def test_field_coverage_without_report_is_empty():
+    assert views.field_coverage(None) == []
+    assert views.field_coverage({"run_id": "x"}) == []
+
+
+def _months(segment, first, last, per_month):
+    year, month = first
+    out = []
+    while (year, month) <= last:
+        out.append(
+            {"segment": segment, "year_month": f"{year}-{month:02d}", "complaints": per_month}
+        )
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return out
+
+
+def test_yearly_change_skips_first_and_partial_years():
+    rows = _months("deposit_accounts", (2012, 3), (2015, 11), 100)
+    rows += [r | {"complaints": 150} for r in _months("deposit_accounts", (2014, 1), (2014, 12), 0)]
+    rows = [r for r in rows if not (r["year_month"].startswith("2014") and r["complaints"] == 100)]
+    out = {r["year"]: r for r in views.yearly_rows(rows, date(2012, 3, 1), date(2015, 11, 23))}
+    assert out[2012]["partial"] and out[2012]["change_pct"] is None  # first year, starts in March
+    assert out[2013]["change_pct"] is None  # previous year 2012 is partial
+    assert out[2014]["complaints"] == 1800 and out[2014]["change_pct"] == 50.0  # vs 1200
+    assert out[2015]["partial"] and out[2015]["change_pct"] is None  # period ends in November
+
+
+def test_yearly_change_needs_enough_complaints_and_a_previous_year():
+    rows = _months("transfers_payments", (2020, 1), (2021, 12), 0)
+    rows[0]["complaints"] = 5  # 2020 total = 5 (< 10)
+    rows[12]["complaints"] = 40
+    out = {r["year"]: r for r in views.yearly_rows(rows, None, None)}
+    assert out[2020]["shown"] == "<10" and out[2020]["change_pct"] is None
+    assert out[2021]["change_pct"] is None
+
+
+def test_yearly_table_labels_partial_years_and_empty_selection():
+    rows = _months("deposit_accounts", (2025, 1), (2026, 11), 100)
+    table = views._yearly_table(views.yearly_rows(rows, None, date(2026, 11, 23)))
+    assert [t["Year"] for t in table] == ["2025", "2026 (partial)"]
+    assert table[1]["Deposit accounts · change"] == "–"
+    assert table[0]["Transfers and payments"] == "0"
+    assert views.yearly_rows([], None, None) == []
+
+
+def test_fund_access_rows_pending_small_and_normal():
+    rows = [
+        {
+            "segment": "transfers_payments",
+            "complaints": 1000,
+            "fund_access": 109,
+            "share_pct": 10.9,
+        },
+        {"segment": "deposit_accounts", "complaints": 2000, "fund_access": 4, "share_pct": 0.2},
+    ]
+    only_transfers = {"transfers_payments": {"issue": ["x"]}}
+    out = {r["segment"]: r for r in views.fund_access_rows(rows, only_transfers)}
+    assert out["Deposit accounts"]["shown"] == "definition pending"
+    assert out["Deposit accounts"]["share_pct"] is None
+    assert out["Transfers and payments"]["share_pct"] == 10.9
+    both = {**only_transfers, "deposit_accounts": {"sub_issue": ["y"]}}
+    out = {r["segment"]: r for r in views.fund_access_rows(rows, both)}
+    assert (
+        out["Deposit accounts"]["shown"] == "<10" and out["Deposit accounts"]["share_pct"] is None
+    )
+    assert views.fund_access_rows([], both)[0]["shown"] == "–"  # empty selection

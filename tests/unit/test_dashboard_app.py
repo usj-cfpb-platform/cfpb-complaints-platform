@@ -44,6 +44,15 @@ RUN = {
 }
 
 
+QUALITY_REPORT = {
+    "run_id": "spark_test",
+    "completeness_by_field": {
+        "state": {"missing": 3, "missing_rate": 0.03, "applicability": "optional"},
+        "sub_issue": {"missing": 40, "missing_rate": 0.4, "applicability": "not_always_applicable"},
+    },
+}
+
+
 def _rows(name: str, _filters: dict, **_kwargs) -> list[dict]:
     segs = data.SEGMENTS
     if name == "timely_rate":
@@ -62,6 +71,10 @@ def _rows(name: str, _filters: dict, **_kwargs) -> list[dict]:
             {"segment": s, "year": y, "timely_pct": 97.0 + y % 3, "answered": 40}
             for s in segs
             for y in (2024, 2025, 2026)
+        ]
+    if name == "fund_access_compare":
+        return [
+            {"segment": s, "complaints": 50, "fund_access": 12, "share_pct": 24.0} for s in segs
         ]
     if name == "routing_lag_summary":
         return [
@@ -106,6 +119,7 @@ def app():
         mock.patch.object(data, "fetch", side_effect=lambda _db, n, f, **k: _rows(n, f, **k)),
         mock.patch.object(data, "latest_run", return_value=RUN),
         mock.patch.object(data, "recent_runs", return_value=[RUN]),
+        mock.patch.object(data, "quality_report", return_value=QUALITY_REPORT),
     ):
         yield AppTest.from_file(APP, default_timeout=60)
 
@@ -115,10 +129,18 @@ def test_every_tab_renders_without_error(app):
     assert not at.exception
     assert [t.label for t in at.tabs] == TABS
     assert not at.error
+    labels = [m.label for m in at.metric]
+    assert len(labels) == len(set(labels)), "two cards share a label"
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Complaints"] == "100"
+    assert metrics["Fund access · Transfers and payments"] == "24.0 %"
     assert metrics["Reconciliation"] == "Balanced"
     assert any("do not measure customers" in i.value for i in at.info)  # disclaimer shown
+    coverage = next(df.value for df in at.dataframe if "rule" in df.value.columns)
+    assert list(coverage["field"]) == ["sub_issue", "state"]
+    assert coverage.set_index("field").loc["sub_issue", "missing"] == "not applicable"
+    assert coverage.set_index("field").loc["sub_issue", "missing_pct"] == "–"
+    assert coverage.set_index("field").loc["state", "missing_pct"] == "3.00"
 
 
 def test_empty_segment_selection_is_refused(app):

@@ -49,6 +49,7 @@ def build_match(filters: Mapping[str, Any] | None = None) -> dict[str, Any]:
     for key, fld in (
         ("segment", "segment"),
         ("product", "product"),
+        ("sub_product", "sub_product"),
         ("issue", "issue"),
         ("state", "state"),
         ("company", "company"),

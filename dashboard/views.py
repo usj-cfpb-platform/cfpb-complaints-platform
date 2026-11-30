@@ -8,7 +8,7 @@ tested with canned rows.
 from __future__ import annotations
 
 import calendar
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date, datetime
 from typing import Any
 
@@ -51,15 +51,40 @@ def headline(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
+DEMO_QUESTIONS = (
+    (
+        "Which issues dominate, and how large are fund-access problems?",
+        "Issues tab: top issues per segment and the fund-access comparison",
+    ),
+    (
+        "Is the timely-response rate different between the two sides, and has it changed?",
+        "Responses and companies tab: timely % per segment and per year",
+    ),
+)
+
+
 def overview(st: Any, q: Query, run: Mapping[str, Any] | None) -> None:
     st.subheader("Overview", anchor=False)
+    items = "".join(
+        f"<li><b>{question}</b><br><span>→ {where}</span></li>"
+        for question, where in DEMO_QUESTIONS
+    )
+    st.markdown(
+        f'<div class="cfpb-questions"><div class="cfpb-q-title">Questions this dashboard '
+        f"answers</div><ol>{items}</ol></div>",
+        unsafe_allow_html=True,
+    )
     head = headline(q("timely_rate"))
     if head["total"] == 0:
         st.warning("No complaints match this selection. Widen the period or remove a filter.")
         return
 
     cols = st.columns(5)
-    cols[0].metric("Complaints", data.fmt_count(head["total"]))
+    cols[0].metric(
+        "Complaints",
+        data.fmt_count(head["total"]),
+        help="Complaints received by the CFPB in the selected period (by date received).",
+    )
     for col, seg in zip(cols[1:3], data.SEGMENTS, strict=True):
         col.metric(data.segment_label(seg), data.fmt_count(head["segments"][seg]))
     cols[3].metric("Timely response", data.fmt_pct(head["timely_pct"]))
@@ -144,6 +169,77 @@ def peak_months(rows: list[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
     return peaks
 
 
+def yearly_rows(
+    rows: list[Mapping[str, Any]], period_start: date | None, period_end: date | None
+) -> list[dict[str, Any]]:
+    """Complaints per segment and year with the change versus the previous year.
+
+    A year is *partial* when the selected period (or the data) does not cover all of it: the
+    current year, a period that starts or ends mid-year, or a segment's first year when its data
+    starts after January. The % change is shown only when both years are complete and both have
+    at least ``MIN_CELL`` complaints; otherwise it is left empty, never estimated.
+    """
+    totals: dict[tuple[str, int], int] = {}
+    first_month: dict[str, date] = {}
+    for row in rows:
+        month = _month_start(row["year_month"])
+        seg = row.get("segment")
+        totals[(seg, month.year)] = totals.get((seg, month.year), 0) + (row.get("complaints") or 0)
+        if seg not in first_month or month < first_month[seg]:
+            first_month[seg] = month
+
+    def partial(seg: str, year: int) -> bool:
+        if period_start and period_start > date(year, 1, 1):
+            return True
+        if period_end and period_end < date(year, 12, 31):
+            return True
+        start = first_month.get(seg)
+        return bool(start and start.year == year and start.month > 1)
+
+    out = []
+    for (seg, year), count in sorted(totals.items(), key=lambda kv: (kv[0][0] or "", kv[0][1])):
+        is_partial = partial(seg, year)
+        prev = totals.get((seg, year - 1))
+        comparable = (
+            prev is not None
+            and not is_partial
+            and not partial(seg, year - 1)
+            and prev >= data.MIN_CELL
+            and count >= data.MIN_CELL
+        )
+        out.append(
+            {
+                "segment": seg,
+                "year": year,
+                "complaints": count,
+                "shown": data.fmt_count(count),
+                "partial": is_partial,
+                "change_pct": round(100 * (count - prev) / prev, 1) if comparable else None,
+            }
+        )
+    return out
+
+
+def _yearly_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One line per year, segments side by side (display strings)."""
+    years = sorted({r["year"] for r in rows})
+    table = []
+    for year in years:
+        line: dict[str, Any] = {"Year": str(year)}
+        partial = False
+        for seg in data.SEGMENTS:
+            item = next((r for r in rows if r["segment"] == seg and r["year"] == year), None)
+            label = data.segment_label(seg)
+            line[label] = item["shown"] if item else "0"
+            change = item["change_pct"] if item else None
+            line[f"{label} · change"] = "–" if change is None else f"{change:+.1f} %"
+            partial = partial or bool(item and item["partial"])
+        if partial:
+            line["Year"] += " (partial)"
+        table.append(line)
+    return table
+
+
 def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
     import altair as alt
     import pandas as pd
@@ -153,7 +249,8 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
     start = max(starts) if starts else None
     ends = [d for d in (filters.get("date_to"), bounds[1]) if d]
     end = min(ends) if ends else None
-    rows = trend_rows(q("monthly_trend"), start, end)
+    raw_rows = q("monthly_trend")
+    rows = trend_rows(raw_rows, start, end)
     if not rows:
         st.warning("No complaints match this selection.")
         return
@@ -198,7 +295,12 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
 
     partial = sorted({r["month"] for r in rows if r["partial"]})
     blanked = sum(1 for r in rows if r["complaints"] is None)
-    notes = ["Counts by month the CFPB received the complaint."]
+    notes = [
+        "Complaints per month = complaints the CFPB received that month, per segment, selected "
+        "filters. The CFPB renamed its products in April 2017; the old labels (Bank account or "
+        "service, Money transfers, Virtual currency) are mapped to the same segments, but the "
+        "issue lists changed at the same date."
+    ]
     if partial:
         months = ", ".join(f"{m:%b %Y}" for m in partial)
         notes.append(
@@ -217,6 +319,17 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
             for seg, p in peaks.items()
         ]
         theme.note(st, "Busiest month in this selection · " + " · ".join(lines_text))
+
+    st.markdown("#### Complaints per year")
+    yearly = yearly_rows(raw_rows, start, end)
+    st.dataframe(pd.DataFrame(_yearly_table(yearly)), hide_index=True, use_container_width=True)
+    theme.note(
+        st,
+        "Change = (complaints this year − previous year) ÷ previous year, within the segment and "
+        "the selected filters. It is left empty (–) for a segment's first year, for partial "
+        "years (the current year, a period cut mid-year, or a first year that starts after "
+        f"January) and when either year has fewer than {data.MIN_CELL} complaints.",
+    )
 
     with st.expander("Data behind this chart"):
         table = frame[["month", "segment", "shown", "partial"]].rename(
@@ -244,7 +357,11 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
 # --------------------------------------------------------------------------- issues
 
 
-def issue_summary(rows: list[Mapping[str, Any]], top: int = TOP_ISSUES) -> dict[str, Any]:
+def issue_summary(
+    rows: list[Mapping[str, Any]],
+    top: int = TOP_ISSUES,
+    highlight: Sequence[str] = data.FUND_ACCESS_ISSUES,
+) -> dict[str, Any]:
     """Per segment: the top issues (small cells masked), the rest folded, fund-access share."""
     out: dict[str, Any] = {}
     for seg, items in data.by_segment(rows).items():
@@ -252,12 +369,10 @@ def issue_summary(rows: list[Mapping[str, Any]], top: int = TOP_ISSUES) -> dict[
             continue
         items = sorted(items, key=lambda r: r.get("complaints") or 0, reverse=True)
         total = sum(r.get("complaints") or 0 for r in items)
-        fund = sum(
-            r.get("complaints") or 0 for r in items if r.get("issue") in data.FUND_ACCESS_ISSUES
-        )
+        fund = sum(r.get("complaints") or 0 for r in items if r.get("issue") in highlight)
         shown = data.mask_small_cells(items[:top])
         for row in shown:
-            row["fund_access"] = row.get("issue") in data.FUND_ACCESS_ISSUES
+            row["fund_access"] = row.get("issue") in highlight
         out[seg] = {
             "total": total,
             "issues": len(items),
@@ -265,11 +380,100 @@ def issue_summary(rows: list[Mapping[str, Any]], top: int = TOP_ISSUES) -> dict[
             "rest": total - sum(r.get("complaints") or 0 for r in items[:top]),
             "fund_access_complaints": fund,
             "fund_access_pct": round(100 * fund / total, 2) if total else None,
-            "fund_access_labels_present": any(
-                r.get("issue") in data.FUND_ACCESS_ISSUES for r in items
-            ),
+            "fund_access_labels_present": any(r.get("issue") in highlight for r in items),
         }
     return out
+
+
+def describe_definition(fields: Mapping[str, Any]) -> str:
+    names = {"issue": "issue", "sub_issue": "sub-issue", "sub_product": "sub-product"}
+    return "; ".join(
+        f"{names.get(fld, fld)} in “" + "”, “".join(vals) + "”" for fld, vals in fields.items()
+    )
+
+
+def fund_access_rows(
+    rows: list[Mapping[str, Any]], definition: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """Display rows: count and share within segment, or why there is no figure."""
+    by_seg = {r.get("segment"): r for r in rows}
+    out = []
+    for seg in data.SEGMENTS:
+        row = by_seg.get(seg) or {}
+        count = row.get("fund_access")
+        if seg not in definition:
+            shown, share = "definition pending", None
+        elif not row:
+            shown, share = "–", None
+        else:
+            small = 0 < (count or 0) < data.MIN_CELL
+            shown = data.fmt_count(count, small)
+            share = None if small else row.get("share_pct")
+        out.append(
+            {
+                "segment": data.segment_label(seg),
+                "complaints": row.get("complaints", 0),
+                "shown": shown,
+                "share_pct": share,
+            }
+        )
+    return out
+
+
+def fund_access_view(st: Any, q: Query) -> None:
+    import altair as alt
+    import pandas as pd
+
+    definition, declared = data.fund_access_definition()
+    rows = fund_access_rows(q("fund_access_compare", definition=definition), definition)
+    st.markdown("#### Fund-access problems: deposits vs transfers")
+    cols = st.columns(len(rows))
+    for col, row in zip(cols, rows, strict=True):
+        col.metric(
+            f"Fund access · {row['segment']}",
+            data.fmt_pct(row["share_pct"]) if row["share_pct"] is not None else row["shown"],
+            help=f"{row['shown']} fund-access complaints out of {row['complaints']:,}.",
+        )
+    frame = pd.DataFrame([r for r in rows if r["share_pct"] is not None])
+    if len(frame) > 1:
+        bars = (
+            alt.Chart(frame)
+            .mark_bar(cornerRadiusEnd=2)
+            .encode(
+                y=alt.Y("segment:N", title=None),
+                x=alt.X("share_pct:Q", title="Fund-access complaints, share of the segment (%)"),
+                color=alt.Color("segment:N", scale=theme.segment_scale(alt), legend=None),
+                tooltip=[
+                    alt.Tooltip("segment:N", title="Segment"),
+                    alt.Tooltip("shown:N", title="Fund-access complaints"),
+                    alt.Tooltip("complaints:Q", title="All complaints", format=","),
+                    alt.Tooltip("share_pct:Q", title="Share %", format=".2f"),
+                ],
+            )
+        )
+        labels = bars.mark_text(align="left", dx=4, font=theme.SERIF, color=theme.IVORY).encode(
+            text=alt.Text("share_pct:Q", format=".1f"), color=alt.value(theme.IVORY)
+        )
+        st.altair_chart(
+            theme.style_chart(bars + labels, height=120), use_container_width=True, theme=None
+        )
+    source = (
+        "config/settings.yaml → analysis.fund_access, same as docs/analysis.md"
+        if declared
+        else "Turn 5 transfer labels; deposit definition pending"
+    )
+    definitions = " · ".join(
+        f"<b>{data.segment_label(seg)}</b>: {describe_definition(fields)}"
+        for seg, fields in definition.items()
+    )
+    theme.note(
+        st,
+        "Share = fund-access complaints ÷ all complaints of the segment, selected filters. "
+        f"Definition ({source}): "
+        f"{definitions}. The two products use <b>different CFPB issue lists</b>: transfers have "
+        "explicit fund-access issues, deposits need sub-issues, so compare the shares as "
+        "indications, not as an exact ranking.",
+    )
 
 
 def issues(st: Any, q: Query) -> None:
@@ -278,34 +482,19 @@ def issues(st: Any, q: Query) -> None:
 
     st.subheader("What people complain about", anchor=False)
     rows = q("issue_mix")
-    summary = issue_summary(rows)
+    definition, _declared = data.fund_access_definition()
+    highlight = [v for fields in definition.values() for v in fields.get("issue", [])]
+    summary = issue_summary(rows, highlight=highlight)
     if not any(s["total"] for s in summary.values()):
         st.warning("No complaints match this selection.")
         return
 
-    cols = st.columns(len(data.SEGMENTS))
-    for col, seg in zip(cols, data.SEGMENTS, strict=True):
-        info = summary.get(seg) or {}
-        if not info.get("total"):
-            col.metric(f"Fund-access share · {data.segment_label(seg)}", "–")
-        elif info["fund_access_labels_present"]:
-            col.metric(
-                f"Fund-access share · {data.segment_label(seg)}",
-                data.fmt_pct(info["fund_access_pct"]),
-                help="Complaints labelled “Money was not available when promised” or "
-                "“Trouble accessing funds in your mobile or digital wallet”, "
-                "as a share of the segment.",
-            )
-        else:
-            col.metric(f"Fund-access share · {data.segment_label(seg)}", "No label")
-    theme.note(
-        st,
-        "Fund-access problems are highlighted in coral. Only the transfers product has issue "
-        "labels for them; on deposit accounts such problems sit inside broader labels such as "
-        "“Managing an account” (sub-issues not analysed), so the two segments cannot be ranked "
-        "on fund access. The two products also use different CFPB issue lists.",
-    )
+    fund_access_view(st, q)
 
+    st.caption(
+        "Bars: share of the segment's complaints per issue (selected filters). Coral = an issue "
+        "label in the fund-access definition above (also outlined, for colour-blind readers)."
+    )
     top_share = max(
         (r.get("share_pct") or 0 for s in summary.values() for r in s.get("top", [])), default=0
     )
@@ -336,6 +525,12 @@ def issues(st: Any, q: Query) -> None:
                     alt.value(theme.ALERT),
                     alt.value(theme.SEGMENT_COLORS[seg]),
                 ),
+                # Outline as a second cue: coral next to gold is close for some colour-blind
+                # viewers (deuteranopia), so the highlight must not rely on colour alone.
+                stroke=alt.condition(
+                    "datum.fund_access", alt.value(theme.IVORY), alt.value("transparent")
+                ),
+                strokeWidth=alt.condition("datum.fund_access", alt.value(2), alt.value(0)),
                 tooltip=[
                     alt.Tooltip("issue:N", title="Issue"),
                     alt.Tooltip("complaints_display:N", title="Complaints"),
@@ -515,9 +710,10 @@ def geography(st: Any, q: Query) -> None:
         leaders = ", ".join(f"{r['state']} {r['share_pct']:.1f} %" for r in geo["top"])
         theme.note(
             st,
-            f"Largest shares: {leaders}. Shares follow population and banking footprint, so a "
-            "large state is expected to have many complaints. Grey tiles: no complaints, or "
-            f"fewer than {data.MIN_CELL}.",
+            "Share = complaints from the state ÷ all complaints of the segment (selected filters, "
+            f"complaints without a state included). Largest shares: {leaders}. Shares follow "
+            "population and banking footprint, so a large state is expected to have many "
+            f"complaints. Grey tiles: no complaints, or fewer than {data.MIN_CELL}.",
         )
     off_map = []
     if geo["missing"]:
@@ -556,8 +752,9 @@ def geography(st: Any, q: Query) -> None:
     st.altair_chart(theme.style_chart(bars, height=height), use_container_width=True, theme=None)
     theme.note(
         st,
-        "Channel is how the consumer submitted the complaint (web, phone, referral…). "
-        "Channels under 10 complaints are left out of the chart.",
+        "Share = complaints submitted through the channel ÷ all complaints of the segment "
+        "(selected filters). Channel is how the consumer submitted the complaint (web, phone, "
+        "referral…). Channels under 10 complaints are left out of the chart.",
     )
 
 
@@ -608,8 +805,10 @@ def responses(st: Any, q: Query) -> None:
         )
     theme.note(
         st,
-        "Timely = the company answered within the CFPB's deadline (about 15 days). It says "
-        "nothing about whether the answer solved the problem.",
+        "Timely % = complaints answered on time ÷ (on time + late), selected filters; "
+        "complaints without a timely value are excluded. Timely means the company answered "
+        "within the CFPB's deadline (about 15 days); it says nothing about whether the answer "
+        "solved the problem.",
     )
 
     yearly = [
@@ -660,9 +859,10 @@ def responses(st: Any, q: Query) -> None:
         )
         theme.note(
             st,
-            "“Closed with explanation” is the usual outcome; monetary relief means the company "
-            "paid or refunded the consumer. Responses are reported by the company, not verified "
-            "by the CFPB.",
+            "Share = complaints with this response ÷ all complaints of the segment (selected "
+            "filters). “Closed with explanation” is the usual outcome; monetary relief means the "
+            "company paid or refunded the consumer. Responses are reported by the company, not "
+            "verified by the CFPB; recent complaints may still be “In progress”.",
         )
 
     st.markdown("#### Companies with the most complaints")
@@ -693,6 +893,7 @@ def responses(st: Any, q: Query) -> None:
         )
     theme.note(
         st,
+        "Share = the company's complaints ÷ all complaints of the segment (selected filters). "
         "This is a share of complaints, <b>not a quality ranking</b>: large banks and payment "
         "apps have many more customers, so they receive more complaints.",
     )
@@ -855,13 +1056,74 @@ def _signed(rows: int | None) -> str:
     return f"{rows:+,}" if rows < 0 else f"{rows:,}"
 
 
+# Source fields shown in the coverage table (derived/technical columns are always filled by Spark).
+COVERAGE_FIELDS = (
+    "complaint_id",
+    "date_received",
+    "date_sent_to_company",
+    "product",
+    "sub_product",
+    "issue",
+    "sub_issue",
+    "company",
+    "state",
+    "zip_code",
+    "submitted_via",
+    "company_response",
+    "company_public_response",
+    "timely",
+    "tags",
+    "consumer_consent_provided",
+    "consumer_disputed",
+)
+APPLICABILITY = {
+    "required": "Required",
+    "optional": "Optional",
+    "not_always_applicable": "Not applicable to every complaint",
+    "not_in_source": "No longer published by the CFPB",
+}
+
+
+def field_coverage(report: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    """Rows for the coverage table from ``completeness_by_field`` of the Spark quality report.
+
+    Fields that only exist for some products or issues (``not_applicable_fields`` in
+    ``config/quality_rules.yaml``) are reported as "not applicable", never as missing data.
+    """
+    by_field = (report or {}).get("completeness_by_field") or {}
+    rows = []
+    for name in COVERAGE_FIELDS:
+        info = by_field.get(name)
+        if not info:
+            continue
+        kind = info.get("applicability", "optional")
+        rate = float(info.get("missing_rate") or 0.0)
+        counted = kind in ("required", "optional")
+        rows.append(
+            {
+                "field": name,
+                "rule": APPLICABILITY.get(kind, kind),
+                "filled_pct": round(100 * (1 - rate), 2),
+                "missing": f"{int(info.get('missing') or 0):,}" if counted else "not applicable",
+                "missing_pct": round(100 * rate, 2) if counted else None,
+                "counted_as_missing": counted,
+            }
+        )
+    return rows
+
+
 def _status_badge(value: Any) -> str:
     text = str(value or "–").upper()
     color = {"PASS": theme.GOOD, "WARN": theme.GOLD, "FAIL": theme.ALERT}.get(text, theme.MUTED)
     return f'<span style="color:{color};font-weight:600">{text}</span>'
 
 
-def pipeline_health(st: Any, run: Mapping[str, Any] | None, history: list[dict]) -> None:
+def pipeline_health(
+    st: Any,
+    run: Mapping[str, Any] | None,
+    history: list[dict],
+    load_report: Callable[[str | None], dict[str, Any]] = lambda _run_id: {},
+) -> None:
     import pandas as pd
 
     st.subheader("Pipeline health", anchor=False)
@@ -919,6 +1181,43 @@ def pipeline_health(st: Any, run: Mapping[str, Any] | None, history: list[dict])
             "Warnings (the run continues, but they are reported): "
             + ", ".join(f"<code>{w}</code>" for w in warned)
             + ". Thresholds: <code>config/quality_rules.yaml</code>.",
+        )
+
+    st.markdown("#### Field coverage")
+    try:
+        report = load_report(run.get("quality_run_id"))
+    except data.DataUnavailable as exc:
+        report = None
+        st.caption(str(exc))
+    coverage = field_coverage(report)
+    if coverage:
+        st.dataframe(
+            pd.DataFrame(coverage)[
+                ["field", "rule", "filled_pct", "missing", "missing_pct"]
+            ].assign(
+                missing_pct=lambda f: f["missing_pct"].map(
+                    lambda v: "–" if v is None or v != v else f"{v:.2f}"
+                )
+            ),
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "field": "Field",
+                "rule": "Rule",
+                "filled_pct": st.column_config.ProgressColumn(
+                    "Filled", format="%.1f %%", min_value=0, max_value=100
+                ),
+                "missing": "Missing (count)",
+                "missing_pct": "Missing %",
+            },
+        )
+        theme.note(
+            st,
+            "Missing % = curated complaints where the field is empty ÷ all curated complaints, "
+            f"from Spark run <code>{(report or {}).get('run_id', '–')}</code>. Sub-product, "
+            "sub-issue, tags and the company's public response exist only for some products or "
+            "issues, so an empty value there is <b>not applicable</b>, not missing data. Consent "
+            "and dispute fields are no longer published by the CFPB.",
         )
 
     fresh = run.get("freshness") or {}
