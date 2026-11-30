@@ -1,0 +1,21 @@
+# Dashboard theme "Midnight" (Turn 6): deep navy, ivory text, muted gold accent.
+# Contrast checked for a projector: ivory #ECE6D6 on navy #0E1A2B is about 14:1.
+[theme]
+base = "dark"
+primaryColor = "#C9A54C"
+backgroundColor = "#0E1A2B"
+secondaryBackgroundColor = "#16263D"
+textColor = "#ECE6D6"
+font = "serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+# Docker Desktop on Windows does not forward file-change events into bind mounts;
+# polling lets Streamlit notice edited files without restarting the container.
+fileWatcherType = "poll"
+runOnSave = true
