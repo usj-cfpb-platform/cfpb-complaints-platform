@@ -338,6 +338,9 @@
   "fund_access": {
     "deposit_accounts": {
       "definition": {
+        "issue": [
+          "Deposits and withdrawals"
+        ],
         "sub_issue": [
           "Deposits and withdrawals",
           "Deposits or withdrawals",

@@ -65,7 +65,9 @@ after listing the real values (`python -m analytics.run_analysis --list-sub-issu
 
 * **Deposits** (sub-issues): "Deposits and withdrawals", "Deposits or withdrawals" (variant
   spelling), "Problem accessing account", "Funds not received from closed account", "Funds not
-  handled or disbursed as instructed".
+  handled or disbursed as instructed"; plus the **issue** "Deposits and withdrawals", the same
+  problem under the pre-April-2017 label "Bank account or service" (it was an issue then, a
+  sub-issue after).
 * **Transfers** (issues): "Money was not available when promised", "Trouble accessing funds in your
   mobile or digital wallet".
 
@@ -73,7 +75,7 @@ after listing the real values (`python -m analytics.run_analysis --list-sub-issu
 |---|---|---:|---:|---:|
 | Since 2024 | deposit_accounts | 218,540 | 78,833 | **36.07** |
 | Since 2024 | transfers_payments | 136,320 | 14,814 | **10.87** |
-| Full history | deposit_accounts | 501,691 | 152,553 | 30.41 |
+| Full history | deposit_accounts | 501,691 | 175,403 | 34.96 |
 | Full history | transfers_payments | 204,954 | 23,010 | 11.23 |
 
 **Sensitivity of the deposit definition.** "Deposits and withdrawals" (86,677 complaints over the
@@ -84,8 +86,8 @@ history (64,261).
 
 | Deposit definition | Since 2024 | Full history |
 |---|---:|---:|
-| 5 labels (used) | 36.07 % | 30.41 % |
-| 3 labels (without "Deposits and/or withdrawals") | 15.50 % | 12.81 % |
+| Used: 5 sub-issues + the pre-2017 issue | 36.07 % | 34.96 % |
+| Narrow: 3 sub-issues (no "Deposits and/or withdrawals") | 15.50 % | 12.81 % |
 | Transfers, for comparison | 10.87 % | 11.23 % |
 
 **Finding.** Under both deposit definitions a larger share of deposit-account complaints concerns
@@ -101,9 +103,9 @@ Limitations, next to the result:
 * **Transfers may be undercounted.** Transfer issues have no sub-issues ("Other transaction
   problem", 72,938 complaints, and "Fraud or scam", 51,192, are all "No sub-issue"), so fund-access
   cases inside those broad issues cannot be separated. The transfer share is a lower bound.
-* **Deposits before April 2017.** Complaints under the old label "Bank account or service" used an
-  older issue list; the theme was built from the current sub-issues, so the full-history deposit share
-  is less reliable than the since-2024 share used in the demo.
+* **Deposits before April 2017.** The old "Bank account or service" issue list is covered only by
+  its "Deposits and withdrawals" issue; other pre-2017 labels were not mapped, so the full-history
+  share (34.96 %) is less precise than the since-2024 share (36.07 %) used in the demo.
 * Shares describe complaints sent to the CFPB, not how often customers have problems.
 
 ## Q3 (demo) - Is the timely-response rate different, and has it changed?
