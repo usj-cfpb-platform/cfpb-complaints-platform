@@ -793,6 +793,9 @@
   "fund_access": {
     "deposit_accounts": {
       "definition": {
+        "issue": [
+          "Deposits and withdrawals"
+        ],
         "sub_issue": [
           "Deposits and withdrawals",
           "Deposits or withdrawals",
@@ -802,8 +805,8 @@
         ]
       },
       "complaints": 501691,
-      "fund_access": 152553,
-      "share_pct": 30.41
+      "fund_access": 175403,
+      "share_pct": 34.96
     },
     "transfers_payments": {
       "definition": {

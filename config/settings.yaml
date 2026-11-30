@@ -44,6 +44,9 @@ analysis:
   # blocked withdrawals; "Deposits or withdrawals" is a variant spelling of the same sub-issue.
   fund_access:
     deposit_accounts:
+      # Before April 2017 ("Bank account or service") the same problem was an issue, not a sub-issue.
+      issue:
+        - "Deposits and withdrawals"
       sub_issue:
         - "Deposits and withdrawals"
         - "Deposits or withdrawals"
