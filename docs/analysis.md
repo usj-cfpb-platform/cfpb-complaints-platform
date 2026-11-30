@@ -57,21 +57,54 @@ Since 2024-01-01 (share within segment):
 | Problem caused by your funds being low | 9.1 | Trouble accessing funds in your mobile or digital wallet | 5.96 |
 | Opening an account | 8.36 | Money was not available when promised | 4.91 |
 
-Fund-access issue labels chosen after reading the real labels (exact CFPB text, declared on the
-command line, not hard-coded): "Money was not available when promised" and "Trouble accessing funds
-in your mobile or digital wallet". Together they are **10.86 % of transfers/payments complaints**
-since 2024 (5.96 + 4.90). Over the full history "Money was not available when promised" alone is
-7.05 % of transfers/payments complaints.
+### Fund-access theme: same question, each segment's own CFPB labels
 
-* **Important limitation: the two segments use different CFPB issue lists.** Not one top issue is
-  shared. The issue-gap table (for example "Managing an account" 56.2 pp higher in deposits,
-  "Other transaction problem" 45.73 pp higher in transfers) therefore mostly reflects different
+The theme is declared once in `config/settings.yaml` (`analysis.fund_access`), read by both
+`analytics/run_analysis.py` and the dashboard, so both count the same complaints. Labels were chosen
+after listing the real values (`python -m analytics.run_analysis --list-sub-issues`):
+
+* **Deposits** (sub-issues): "Deposits and withdrawals", "Deposits or withdrawals" (variant
+  spelling), "Problem accessing account", "Funds not received from closed account", "Funds not
+  handled or disbursed as instructed".
+* **Transfers** (issues): "Money was not available when promised", "Trouble accessing funds in your
+  mobile or digital wallet".
+
+| Period | Segment | Complaints | Fund-access | Share % |
+|---|---|---:|---:|---:|
+| Since 2024 | deposit_accounts | 218,540 | 78,833 | **36.07** |
+| Since 2024 | transfers_payments | 136,320 | 14,814 | **10.87** |
+| Full history | deposit_accounts | 501,691 | 152,553 | 30.41 |
+| Full history | transfers_payments | 204,954 | 23,010 | 11.23 |
+
+**Sensitivity of the deposit definition.** "Deposits and withdrawals" (86,677 complaints over the
+full history) is the largest sub-issue under "Managing an account" and covers holds, deposits not
+credited and blocked withdrawals, so it belongs to the theme; it is also broad. Without it and its
+variant spelling, the deposit share is **15.50 %** since 2024 (33,879) and 12.81 % over the full
+history (64,261).
+
+| Deposit definition | Since 2024 | Full history |
+|---|---:|---:|
+| 5 labels (used) | 36.07 % | 30.41 % |
+| 3 labels (without "Deposits and/or withdrawals") | 15.50 % | 12.81 % |
+| Transfers, for comparison | 10.87 % | 11.23 % |
+
+**Finding.** Under both deposit definitions a larger share of deposit-account complaints concerns
+access to funds than of transfer complaints (15.5-36.1 % vs 10.9 % since 2024). The direction is
+robust; the size of the gap depends on the definition, so we report the range, not one number.
+
+Limitations, next to the result:
+
+* **Different label lists.** The two products use different CFPB issue lists (no top issue is
+  shared), so each side counts the same theme with different label text. The issue-gap table
+  ("Managing an account" +56.2 pp, "Other transaction problem" -45.73 pp) mostly reflects these
   label sets, not different customer problems.
-* For deposits the share of the two fund-access labels is 0 because those labels do not exist for
-  that product, **not** because deposit customers have no access problems. Access problems on deposit
-  accounts sit inside broader labels such as "Managing an account" and would need sub-issue analysis,
-  which was not done. No ranking of the two segments on fund-access problems is possible from the
-  issue field alone.
+* **Transfers may be undercounted.** Transfer issues have no sub-issues ("Other transaction
+  problem", 72,938 complaints, and "Fraud or scam", 51,192, are all "No sub-issue"), so fund-access
+  cases inside those broad issues cannot be separated. The transfer share is a lower bound.
+* **Deposits before April 2017.** Complaints under the old label "Bank account or service" used an
+  older issue list; the theme was built from the current sub-issues, so the full-history deposit share
+  is less reliable than the since-2024 share used in the demo.
+* Shares describe complaints sent to the CFPB, not how often customers have problems.
 
 ## Q3 (demo) - Is the timely-response rate different, and has it changed?
 
@@ -144,7 +177,8 @@ so they show where complaints come from, not where problems are more frequent.
 1. Both segments are complained about increasingly; transfers caught up with deposits in 2025.
 2. The company-reported timely rate is high (above 98 %) in both; deposits are slightly higher, the
    gap varies by year and reversed in 2016-2017.
-3. Fund-access problems are visible by label only for transfers (10.86 % since 2024); the issue
-   fields of the two segments cannot be compared directly.
+3. Measured on one declared fund-access theme, deposits show the larger share of complaints about
+   access to funds: 36.1 % (15.5 % with a narrow definition) vs 10.9 % for transfers since 2024. The
+   direction holds under both definitions; transfers are a lower bound (no sub-issues).
 4. Deposit complaints more often end with monetary relief; transfers more often with explanation only.
 5. Routing time is about one day or less for both; no meaningful difference since 2024.

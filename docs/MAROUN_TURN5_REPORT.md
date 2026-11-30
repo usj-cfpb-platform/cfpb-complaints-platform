@@ -19,13 +19,14 @@ to Ali. The brief file itself is not in the repository.
 | # | Question | Demo | Source (only `database.queries`) |
 |---|---|---|---|
 | Q1 | How did monthly complaint volumes change for deposit accounts vs transfers (labels changed in April 2017)? | | `monthly_trend` |
-| Q2 | Which issues dominate each segment, and how large is the share of fund-access problems in each? | yes | `issue_mix` (+ `--fund-access-issue`) |
+| Q2 | Which issues dominate each segment, and how large is the share of fund-access problems in each? | yes | `issue_mix` + fund-access theme (`analysis.fund_access`) |
 | Q3 | Is the timely-response rate different between the segments, and has it changed over time? | yes | `timely_rate`, overall and per year |
 | Q4 | How do company responses differ (e.g. share closed with monetary relief)? | | `company_response_mix` |
 | Q5 | Do routing interval, channel or state mix differ? | | `routing_lag_summary`, `channel_mix`, `state_distribution` |
 
-The fund-access issue labels are NOT hard-coded: after reading the real labels in the Q2 table, they
-are passed explicitly (`--fund-access-issue "<exact label>"`, repeatable) and recorded in the output.
+The fund-access labels are NOT hard-coded in the code: they are declared per segment in
+`config/settings.yaml` (`analysis.fund_access`) after listing the real values with
+`--list-sub-issues`, recorded in the output, and read by the dashboard too.
 
 ### Metric definitions
 
@@ -54,8 +55,10 @@ are passed explicitly (`--fund-access-issue "<exact label>"`, repeatable) and re
 
 ```
 docker compose up -d
-docker compose run --rm spark python -m analytics.run_analysis
-# optional: --date-from 2024-01-01 --fund-access-issue "<exact issue label>"
+docker compose run --rm spark python -m analytics.run_analysis --name turn5_full_history
+docker compose run --rm spark python -m analytics.run_analysis --date-from 2024-01-01
+# list the real labels before changing the theme:
+docker compose run --rm spark python -m analytics.run_analysis --list-sub-issues --issue "Managing an account"
 ```
 
 Outputs `docs/analysis/turn5_analysis_results.{json,md}` (also printed). Pure-logic tests need no
