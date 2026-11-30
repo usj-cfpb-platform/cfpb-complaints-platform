@@ -144,6 +144,77 @@ def peak_months(rows: list[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
     return peaks
 
 
+def yearly_rows(
+    rows: list[Mapping[str, Any]], period_start: date | None, period_end: date | None
+) -> list[dict[str, Any]]:
+    """Complaints per segment and year with the change versus the previous year.
+
+    A year is *partial* when the selected period (or the data) does not cover all of it: the
+    current year, a period that starts or ends mid-year, or a segment's first year when its data
+    starts after January. The % change is shown only when both years are complete and both have
+    at least ``MIN_CELL`` complaints; otherwise it is left empty, never estimated.
+    """
+    totals: dict[tuple[str, int], int] = {}
+    first_month: dict[str, date] = {}
+    for row in rows:
+        month = _month_start(row["year_month"])
+        seg = row.get("segment")
+        totals[(seg, month.year)] = totals.get((seg, month.year), 0) + (row.get("complaints") or 0)
+        if seg not in first_month or month < first_month[seg]:
+            first_month[seg] = month
+
+    def partial(seg: str, year: int) -> bool:
+        if period_start and period_start > date(year, 1, 1):
+            return True
+        if period_end and period_end < date(year, 12, 31):
+            return True
+        start = first_month.get(seg)
+        return bool(start and start.year == year and start.month > 1)
+
+    out = []
+    for (seg, year), count in sorted(totals.items(), key=lambda kv: (kv[0][0] or "", kv[0][1])):
+        is_partial = partial(seg, year)
+        prev = totals.get((seg, year - 1))
+        comparable = (
+            prev is not None
+            and not is_partial
+            and not partial(seg, year - 1)
+            and prev >= data.MIN_CELL
+            and count >= data.MIN_CELL
+        )
+        out.append(
+            {
+                "segment": seg,
+                "year": year,
+                "complaints": count,
+                "shown": data.fmt_count(count),
+                "partial": is_partial,
+                "change_pct": round(100 * (count - prev) / prev, 1) if comparable else None,
+            }
+        )
+    return out
+
+
+def _yearly_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One line per year, segments side by side (display strings)."""
+    years = sorted({r["year"] for r in rows})
+    table = []
+    for year in years:
+        line: dict[str, Any] = {"Year": str(year)}
+        partial = False
+        for seg in data.SEGMENTS:
+            item = next((r for r in rows if r["segment"] == seg and r["year"] == year), None)
+            label = data.segment_label(seg)
+            line[label] = item["shown"] if item else "0"
+            change = item["change_pct"] if item else None
+            line[f"{label} · change"] = "–" if change is None else f"{change:+.1f} %"
+            partial = partial or bool(item and item["partial"])
+        if partial:
+            line["Year"] += " (partial)"
+        table.append(line)
+    return table
+
+
 def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
     import altair as alt
     import pandas as pd
@@ -153,7 +224,8 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
     start = max(starts) if starts else None
     ends = [d for d in (filters.get("date_to"), bounds[1]) if d]
     end = min(ends) if ends else None
-    rows = trend_rows(q("monthly_trend"), start, end)
+    raw_rows = q("monthly_trend")
+    rows = trend_rows(raw_rows, start, end)
     if not rows:
         st.warning("No complaints match this selection.")
         return
@@ -217,6 +289,17 @@ def trend(st: Any, q: Query, filters: Mapping[str, Any], bounds: tuple) -> None:
             for seg, p in peaks.items()
         ]
         theme.note(st, "Busiest month in this selection · " + " · ".join(lines_text))
+
+    st.markdown("#### Complaints per year")
+    yearly = yearly_rows(raw_rows, start, end)
+    st.dataframe(pd.DataFrame(_yearly_table(yearly)), hide_index=True, use_container_width=True)
+    theme.note(
+        st,
+        "Change = (complaints this year − previous year) ÷ previous year, within the segment and "
+        "the selected filters. It is left empty (–) for a segment's first year, for partial "
+        "years (the current year, a period cut mid-year, or a first year that starts after "
+        f"January) and when either year has fewer than {data.MIN_CELL} complaints.",
+    )
 
     with st.expander("Data behind this chart"):
         table = frame[["month", "segment", "shown", "partial"]].rename(

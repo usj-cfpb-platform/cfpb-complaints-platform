@@ -209,3 +209,43 @@ def test_field_coverage_marks_not_applicable_fields_instead_of_missing():
 def test_field_coverage_without_report_is_empty():
     assert views.field_coverage(None) == []
     assert views.field_coverage({"run_id": "x"}) == []
+
+
+def _months(segment, first, last, per_month):
+    year, month = first
+    out = []
+    while (year, month) <= last:
+        out.append(
+            {"segment": segment, "year_month": f"{year}-{month:02d}", "complaints": per_month}
+        )
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return out
+
+
+def test_yearly_change_skips_first_and_partial_years():
+    rows = _months("deposit_accounts", (2012, 3), (2015, 11), 100)
+    rows += [r | {"complaints": 150} for r in _months("deposit_accounts", (2014, 1), (2014, 12), 0)]
+    rows = [r for r in rows if not (r["year_month"].startswith("2014") and r["complaints"] == 100)]
+    out = {r["year"]: r for r in views.yearly_rows(rows, date(2012, 3, 1), date(2015, 11, 23))}
+    assert out[2012]["partial"] and out[2012]["change_pct"] is None  # first year, starts in March
+    assert out[2013]["change_pct"] is None  # previous year 2012 is partial
+    assert out[2014]["complaints"] == 1800 and out[2014]["change_pct"] == 50.0  # vs 1200
+    assert out[2015]["partial"] and out[2015]["change_pct"] is None  # period ends in November
+
+
+def test_yearly_change_needs_enough_complaints_and_a_previous_year():
+    rows = _months("transfers_payments", (2020, 1), (2021, 12), 0)
+    rows[0]["complaints"] = 5  # 2020 total = 5 (< 10)
+    rows[12]["complaints"] = 40
+    out = {r["year"]: r for r in views.yearly_rows(rows, None, None)}
+    assert out[2020]["shown"] == "<10" and out[2020]["change_pct"] is None
+    assert out[2021]["change_pct"] is None
+
+
+def test_yearly_table_labels_partial_years_and_empty_selection():
+    rows = _months("deposit_accounts", (2025, 1), (2026, 11), 100)
+    table = views._yearly_table(views.yearly_rows(rows, None, date(2026, 11, 23)))
+    assert [t["Year"] for t in table] == ["2025", "2026 (partial)"]
+    assert table[1]["Deposit accounts · change"] == "–"
+    assert table[0]["Transfers and payments"] == "0"
+    assert views.yearly_rows([], None, None) == []
