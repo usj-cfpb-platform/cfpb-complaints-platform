@@ -127,25 +127,55 @@ def sidebar(options: dict[str, list[str]], bounds: tuple[date | None, date | Non
     return {"segment": segments, "date_from": date_from, "date_to": date_to, **chosen}
 
 
+# --------------------------------------------------------------------------- header
+
+
+def _fmt_day(value: Any) -> str:
+    """dd/mm/yyyy for a date, a datetime or an ISO string; '–' when unknown."""
+    if value is None:
+        return "–"
+    if isinstance(value, str):
+        try:
+            value = date.fromisoformat(value[:10])
+        except ValueError:
+            return value[:10]
+    return value.strftime("%d/%m/%Y") if hasattr(value, "strftime") else str(value)
+
+
+def banner_chips(bounds: tuple[date | None, date | None], run: dict | None) -> list:
+    """Small facts in the header: period covered, store, last load and reconciliation."""
+    low, high = bounds
+    chips = [("Period", f"{_fmt_day(low)} – {_fmt_day(high)}"), ("Store", "MongoDB")]
+    if run:
+        chips.append(("Last load", _fmt_day(run.get("finished_at"))))
+        chips.append(("Reconciliation", "balanced" if run.get("balanced") else "check"))
+    return chips
+
+
+def header(chips: list) -> None:
+    theme.banner(
+        st,
+        "Access to Deposited and Transferred Funds",
+        "Checking and savings accounts compared with money transfers and digital payments",
+        chips,
+    )
+
+
 # --------------------------------------------------------------------------- page
 
 
 def main() -> None:
-    st.title("Access to Deposited and Transferred Funds")
-    st.markdown(
-        '<p class="cfpb-scope">CFPB consumer complaints · checking and savings accounts, '
-        "money transfers and digital payments (option 15)</p>",
-        unsafe_allow_html=True,
-    )
-
     try:
         db = get_db()
         options, bounds = load_options(db), load_bounds(db)
     except data.DataUnavailable as exc:
         get_db.clear()  # retry the connection on the next reload
+        header([])
         st.error(str(exc))
         st.info(DISCLAIMER)
         st.stop()
+
+    header(banner_chips(bounds, load_latest_run(db)))
 
     check = data.validate_filters(sidebar(options, bounds), bounds, options)
     for warning in check.warnings:

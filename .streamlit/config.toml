@@ -1,4 +1,5 @@
-# Dashboard theme "Midnight" (Turn 6): deep navy, ivory text, muted gold accent.
+# Dashboard theme "Midnight" (Turn 6, polished for the demo): deep navy, ivory text, gold accent,
+# one sans-serif font. Component styles (banner, tabs, cards, hand cursor) are in dashboard/theme.py.
 # Contrast checked for a projector: ivory #ECE6D6 on navy #0E1A2B is about 14:1.
 [theme]
 base = "dark"
@@ -6,7 +7,7 @@ primaryColor = "#C9A54C"
 backgroundColor = "#0E1A2B"
 secondaryBackgroundColor = "#16263D"
 textColor = "#ECE6D6"
-font = "serif"
+font = "sans serif"
 
 [client]
 toolbarMode = "minimal"
